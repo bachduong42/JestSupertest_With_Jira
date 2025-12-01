@@ -1,0 +1,29 @@
+{
+  "name": "duongvan_automation_with_jira",
+  "version": "1.0.0",
+  "description": "",
+  "repository": {
+    "type": "git",
+    "url": "https://gitea.evizi.com/duong.van/DuongVan_Automation_With_Jira.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest --coverage",
+    "test:dev": "dotenv -e .env.dev -- jest --coverage"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/supertest": "^6.0.3",
+    "ajv": "^8.17.1",
+    "faker": "^6.6.6",
+    "jest": "^30.2.0",
+    "supertest": "^7.1.4",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "dotenv-cli": "^11.0.0"
+  }
+}
