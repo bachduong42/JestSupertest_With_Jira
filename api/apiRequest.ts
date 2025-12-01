@@ -1,4 +1,4 @@
-import type { HttpMethods } from "../helper/enums";
+import { HttpMethods } from "../helper/enums";
 import { globalConfig } from "../config/globalConfig";
 import supertest from "supertest";
 import type { APIRequestOptions } from "../types/type";
@@ -13,7 +13,12 @@ export const apiRequest = async ({
   let req = supertest(globalConfig.baseUrl)[method](endpoint);
   req = req.auth(globalConfig.username, globalConfig.token);
 
-  if (headers) req = req.set(headers);
+  if (
+    !headers?.["Content-Type"] &&
+    (method === HttpMethods.POST || method === HttpMethods.PUT)
+  ) {
+    req = req.set("Content-Type", "application/json");
+  }
   if (payload) req = req.send(payload);
   if (params) req = req.query(params);
 
