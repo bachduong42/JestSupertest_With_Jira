@@ -1,4 +1,4 @@
-import type { HttpMethods } from "./enums";
+import type { HttpMethods } from "../helper/enums";
 import { globalConfig } from "../config/globalConfig";
 import supertest from "supertest";
 interface RequestOptions {
