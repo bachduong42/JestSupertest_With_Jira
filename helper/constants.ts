@@ -1,4 +1,3 @@
-export const BASE_URL = "https://2025-api-jest-supertest.atlassian.net/";
 export const ENDPOINTS = {
   CREATE_ISSUE: "/rest/api/3/issue",
   GET_ISSUE: (issueIdOrKey: string) => `/rest/api/3/issue/${issueIdOrKey}`,
@@ -13,5 +12,6 @@ export const STATUS_CODES = {
   UNAUTHORIZED: 401,
   FORBIDDEN: 403,
   NOT_FOUND: 404,
+  REQUEST_ENTITY_TOO_LARGE: 413,
   INTERNAL_SERVER_ERROR: 500,
 };
