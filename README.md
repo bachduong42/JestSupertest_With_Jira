@@ -19,8 +19,8 @@ This project implements a custom, scalable API testing framework using Jest and 
 project-root/
 ├── config/
 │   ├── globalConfig.ts          # Base URL, credentials, issueTypeId
-│   ├── .env.epic                # Epic environment variables 🔒 (ignored)
-│   └── .env.bug                 # Bug environment variables 🔒 (ignored)
+│   ├── .env.epic                # Epic environment variables 🔒
+│   └── .env.bug                 # Bug environment variables 🔒
 ├── helpers/
 │   ├── constants.ts             # Endpoints, status codes, reusable constants
 │   ├── enums.ts                 # HTTP methods, environment enums
