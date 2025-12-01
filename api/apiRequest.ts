@@ -1,13 +1,7 @@
 import type { HttpMethods } from "../helper/enums";
 import { globalConfig } from "../config/globalConfig";
 import supertest from "supertest";
-interface RequestOptions {
-  endpoint: string;
-  method: HttpMethods;
-  payload?: any;
-  params?: Record<string, string>;
-  headers?: Record<string, string>;
-}
+import type { APIRequestOptions } from "../types/type";
 
 export const apiRequest = async ({
   endpoint,
@@ -15,7 +9,7 @@ export const apiRequest = async ({
   payload,
   params,
   headers,
-}: RequestOptions) => {
+}: APIRequestOptions) => {
   let req = supertest(globalConfig.baseUrl)[method](endpoint);
   req = req.auth(globalConfig.username, globalConfig.token);
 

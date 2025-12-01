@@ -4,6 +4,7 @@ export const ENDPOINTS = {
   ASSIGN_ISSUE: (issueIdOrKey: string) =>
     `/rest/api/3/issue/${issueIdOrKey}/assignee`,
 };
+
 export const STATUS_CODES = {
   SUCCESS: 200,
   CREATED: 201,
