@@ -21,6 +21,7 @@
     "faker": "^6.6.6",
     "jest": "^30.2.0",
     "supertest": "^7.1.4",
+    "ts-jest": "^29.4.6",
     "typescript": "^5.9.3"
   },
   "dependencies": {
