@@ -13,13 +13,6 @@ yarn-error.log*
 *.env.* 
 
 
-# Build output
-dist/
-
-# Cache
-.cache/
-.tmp/
-eslintcache
 
 # Jest coverage output
 coverage/

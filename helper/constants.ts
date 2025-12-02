@@ -3,6 +3,7 @@ export const ENDPOINTS = {
   GET_ISSUE: (issueIdOrKey: string) => `/rest/api/3/issue/${issueIdOrKey}`,
   ASSIGN_ISSUE: (issueIdOrKey: string) =>
     `/rest/api/3/issue/${issueIdOrKey}/assignee`,
+  DELETE_ISSUE: (issueId: string) => `/rest/api/3/issue/${issueId}`,
 };
 
 export const STATUS_CODES = {
