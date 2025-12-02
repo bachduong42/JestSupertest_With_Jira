@@ -2,7 +2,13 @@ import { HttpMethods } from "../helper/enums";
 import type { Issue } from "../types/type";
 import { apiRequest } from "./apiRequest";
 
-// Create a new issue with the given payload
+/**
+ * This function uses the API to create a new issue in Jira.
+ *
+ * @param payload The issue data including required fields such as projectId, summary, and issue type.
+ *
+ * @returns The created issue data (id, key, self, ...).
+ */
 export const createIssue = async (payload: Issue) => {
   try {
     return await apiRequest({
