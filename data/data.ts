@@ -1,3 +1,4 @@
+import { globalConfig } from "../config/globalConfig";
 import type { Issue } from "../types/type";
 import faker from "faker";
 /**
@@ -5,8 +6,8 @@ import faker from "faker";
  */
 export const sampleIssueRequiredFields: Issue = {
   fields: {
-    issuetype: { id: "10006" },
-    project: { id: "10001" },
+    issuetype: { id: globalConfig.issueTypeId },
+    project: { id: globalConfig.projectId },
     summary: faker.lorem.sentence(),
   },
 };

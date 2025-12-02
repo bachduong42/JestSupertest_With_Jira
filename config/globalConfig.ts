@@ -13,4 +13,5 @@ export const globalConfig = {
   issueTypeId: process.env.ISSUE_TYPE_ID as string,
   username: process.env.USER_EMAIL as string,
   token: process.env.TOKEN as string,
+  projectId: process.env.PROJECT_ID as string,
 };
