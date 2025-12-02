@@ -1,14 +1,11 @@
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
 import type { Response } from "supertest";
-import {
-  createIssue,
-  deleteIssueById,
-  getIssueById,
-} from "../../api/issue.api";
 import { STATUS_CODES } from "../../helper/constants";
 import { sampleIssueRequiredFields } from "../../data/data";
 import { issueSchema } from "../../schema/issue.schema";
+import { apiRequest } from "../../api/apiRequest";
+import { HttpMethods } from "../../helper/enums";
 
 describe("Feature - Create an issue", () => {
   let createdIssue: Response;
@@ -16,14 +13,21 @@ describe("Feature - Create an issue", () => {
 
   afterEach(async () => {
     // Cleanup: delete created issue after testing
-    const res = await deleteIssueById(createdIssue.body.id);
+    const res = await apiRequest({
+      endpoint: `/rest/api/3/issue/${createdIssue.body.id}`,
+      method: HttpMethods.DELETE,
+    });
     if (res.statusCode != STATUS_CODES.NO_CONTENT) {
       console.warn("Failed to delete issue. Status:", res.statusCode);
     }
   });
 
   it("CI-001: Verify that user can create a new issue with valid required fields", async () => {
-    createdIssue = await createIssue(sampleIssueRequiredFields);
+    createdIssue = await apiRequest({
+      endpoint: "/rest/api/3/issue",
+      method: HttpMethods.POST,
+      payload: sampleIssueRequiredFields,
+    });
 
     // Check status code
     expect(createdIssue.statusCode).toBe(STATUS_CODES.CREATED);
@@ -39,8 +43,10 @@ describe("Feature - Create an issue", () => {
     expect(isValid).toBe(true);
 
     //GET issue and verify returned data
-    getData = await getIssueById(createdIssue.body.id);
-
+    getData = await apiRequest({
+      endpoint: `/rest/api/3/issue/${createdIssue.body.id}`,
+      method: HttpMethods.GET,
+    });
     // verify id, key, self
     expect(getData.body.id).toBe(createdIssue.body.id);
     expect(getData.body.key).toBe(createdIssue.body.key);
