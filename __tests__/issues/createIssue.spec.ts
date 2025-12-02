@@ -1,29 +1,37 @@
-import { createIssue, deleteIssueById, getIssueById } from "../api/issue.api";
-import { dataCreateIssueWithRequireField } from "../data/data";
 import Ajv from "ajv";
-import { issueSchema } from "../schema/issue.schema";
-import { STATUS_CODES } from "../helper/constants";
 import addFormats from "ajv-formats";
 import type { Response } from "supertest";
+import {
+  createIssue,
+  deleteIssueById,
+  getIssueById,
+} from "../../api/issue.api";
+import { STATUS_CODES } from "../../helper/constants";
+import { sampleIssueRequiredFields } from "../../data/data";
+import { issueSchema } from "../../schema/issue.schema";
 
 describe("Feature - Create an issue", () => {
   let createdIssue: Response;
   let getData: Response;
+
   afterAll(async () => {
-    // Cleanup: delete created issue after each test
+    // Cleanup: delete created issue after testing
     const res = await deleteIssueById(createdIssue.body.id);
     if (res.statusCode != STATUS_CODES.NO_CONTENT) {
       console.warn("Failed to delete issue. Status:", res.statusCode);
     }
   });
+
   describe("CI-001: Verify that user can create a new issue with valid required fields", () => {
     it("Create an issue", async () => {
-      createdIssue = await createIssue(dataCreateIssueWithRequireField);
+      createdIssue = await createIssue(sampleIssueRequiredFields);
     });
+
     it("Status code: 201 Created", async () => {
       expect(createdIssue.statusCode).toBe(STATUS_CODES.CREATED);
     });
-    it("Check schema", async () => {
+
+    it("Validate response schema", async () => {
       const ajv = new Ajv({ allErrors: true, strict: false });
       addFormats(ajv);
       const validate = ajv.compile(issueSchema);
@@ -33,30 +41,24 @@ describe("Feature - Create an issue", () => {
       }
       expect(isValid).toBe(true);
     });
-    it("Verify data of the created issue", async () => {
+
+    it("GET issue and verify returned data", async () => {
       getData = await getIssueById(createdIssue.body.id);
-    });
-    it("GET issue - ID/Key/Self match created issue", async () => {
+
+      // verify id, key, self
       expect(getData.body.id).toBe(createdIssue.body.id);
       expect(getData.body.key).toBe(createdIssue.body.key);
       expect(getData.body.self).toBe(createdIssue.body.self);
-    });
 
-    it("GET issue - Summary matches input", async () => {
+      // verify input fields
       expect(getData.body.fields.summary).toBe(
-        dataCreateIssueWithRequireField.fields.summary
+        sampleIssueRequiredFields.fields.summary
       );
-    });
-
-    it("GET issue - Project ID matches input", async () => {
       expect(getData.body.fields.project.id).toBe(
-        dataCreateIssueWithRequireField.fields.project.id
+        sampleIssueRequiredFields.fields.project.id
       );
-    });
-
-    it("GET issue - IssueType ID matches input", async () => {
       expect(getData.body.fields.issuetype.id).toBe(
-        dataCreateIssueWithRequireField.fields.issuetype.id
+        sampleIssueRequiredFields.fields.issuetype.id
       );
     });
   });

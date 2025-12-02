@@ -10,6 +10,7 @@
     "module": "ESNext",
     "moduleResolution": "node",
     "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
     "target": "esnext",
     // For nodejs:
     // "lib": ["esnext"],

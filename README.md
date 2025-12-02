@@ -10,8 +10,6 @@ This project implements a custom, scalable API testing framework using Jest and 
 - TypeScript: v5.9.3
 - Jest: v30.2.0
 - Supertest: v7.1.4
-- Faker: v6.6.6
-- Ajv: v8.17.1
 
 ## 📂 Project Structure
 
@@ -27,11 +25,13 @@ project-root/
 │   ├── apiRequest.ts            # Reusable HTTP client using Supertest
 │   └── fakerHelper.ts           # Random data generator using Faker
 ├── __tests__/
-│   ├── createIssue.test.ts
-│   ├── getIssue.test.ts
-│   ├── assignIssue.test.ts
-│   ├── addAttachment.test.ts
-│   └── deleteAttachment.test.ts
+│   ├── issues/
+│   │   ├── createIssue.spec.ts
+│   │   ├── getIssue.spec.ts
+│   │   └── assignIssue.spec.ts
+│   └── attachments/
+│       ├── addAttachment.spec.ts
+│       └── deleteAttachment.spec.ts
 ├── package.json
 ├── jest.config.ts
 ├── tsconfig.json

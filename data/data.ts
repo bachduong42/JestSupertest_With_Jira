@@ -1,9 +1,12 @@
 import type { Issue } from "../types/type";
-
-export const dataCreateIssueWithRequireField: Issue = {
+import faker from "faker";
+/**
+ * Sample issue data with required fields only, used for testing issue creation - CI-001.
+ */
+export const sampleIssueRequiredFields: Issue = {
   fields: {
     issuetype: { id: "10006" },
     project: { id: "10001" },
-    summary: "Test issue created by Jest",
+    summary: faker.lorem.sentence(),
   },
 };

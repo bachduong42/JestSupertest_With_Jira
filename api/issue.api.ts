@@ -1,8 +1,12 @@
-import { ENDPOINTS } from "../helper/constants";
 import { HttpMethods } from "../helper/enums";
 import type { Issue } from "../types/type";
 import { apiRequest } from "./apiRequest";
 
+/**
+ * This function uses the API to create a new issue in Jira.
+ * @param payload The issue data including required fields such as projectId, summary, and issue type.
+ * @returns The created issue data (id, key, self).
+ */
 export const createIssue = async (payload: Issue) => {
   try {
     return await apiRequest({
@@ -15,6 +19,12 @@ export const createIssue = async (payload: Issue) => {
     throw error;
   }
 };
+
+/**
+ * Retrieve a Jira issue by its issue ID.
+ * @param issueId The unique ID of the issue to retrieve.
+ * @returns The issue data including fields, metadata, and details.
+ */
 
 export const getIssueById = async (issueId: string) => {
   try {
@@ -29,6 +39,11 @@ export const getIssueById = async (issueId: string) => {
   }
 };
 
+/**
+ * Delete a Jira issue by its issue ID.
+ * @param issueId The unique ID of the issue to be deleted.
+ * @returns The API response (expected status: 204 No Content).
+ */
 export const deleteIssueById = async (issueId: string) => {
   try {
     return await apiRequest({

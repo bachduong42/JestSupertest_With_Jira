@@ -3,6 +3,15 @@ import { globalConfig } from "../config/globalConfig";
 import supertest from "supertest";
 import type { APIRequestOptions } from "../types/type";
 
+/**
+ * Reusable function to perform API requests using Supertest.
+ * @param endpoint The API endpoint to send the request to.
+ * @param method The HTTP method (GET, POST, PUT, DELETE).
+ * @param payload The request body data (used for POST/PUT).
+ * @param params Query parameters to append to the request.
+ * @param headers Custom headers for the request.
+ * @returns The Supertest response object.
+ */
 export const apiRequest = async ({
   endpoint,
   method,
