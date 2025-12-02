@@ -4,10 +4,8 @@ import { apiRequest } from "./apiRequest";
 
 /**
  * This function uses the API to create a new issue in Jira.
- *
  * @param payload The issue data including required fields such as projectId, summary, and issue type.
- *
- * @returns The created issue data (id, key, self, ...).
+ * @returns The created issue data (id, key, self).
  */
 export const createIssue = async (payload: Issue) => {
   try {
