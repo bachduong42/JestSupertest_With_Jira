@@ -16,7 +16,7 @@ export interface Issue {
     project: {
       id: string;
     };
-    summary: string;
+    summary?: string;
     description?: string;
   };
   update?: Record<string, any>;
