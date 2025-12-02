@@ -3,6 +3,7 @@ import { globalConfig } from "../config/globalConfig";
 import supertest from "supertest";
 import type { APIRequestOptions } from "../types/type";
 
+// Reusable API request function using Supertest.
 export const apiRequest = async ({
   endpoint,
   method,

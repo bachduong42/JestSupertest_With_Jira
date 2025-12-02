@@ -11,8 +11,7 @@
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "test": "jest --coverage",
-    "test:dev": "dotenv -e .env.dev -- jest --coverage"
+    "test": "jest --coverage"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
