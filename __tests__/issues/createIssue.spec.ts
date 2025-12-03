@@ -9,6 +9,7 @@ import {
   deleteIssueById,
   getIssueById,
 } from "../../api/issue.api";
+import { checkSchema } from "../../helper/checkSchema";
 
 describe("POST - v3/api/issue - Create an issue", () => {
   let createdIssue: Response;
@@ -27,11 +28,8 @@ describe("POST - v3/api/issue - Create an issue", () => {
     expect(createdIssue.statusCode).toBe(STATUS_CODES.CREATED);
 
     //Schema validation
-    const ajv = new Ajv({ allErrors: true, strict: false });
-    addFormats(ajv);
-    const validate = ajv.compile(issueSchema);
-    const isValid = validate(createdIssue.body);
-    expect(isValid).toBe(true);
+    const isSchemaValid = checkSchema(issueSchema, createdIssue.body);
+    expect(isSchemaValid).toBe(true);
 
     //GET issue and verify returned data
     getData = await getIssueById(createdIssue.body.id);
