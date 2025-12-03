@@ -5,9 +5,7 @@
     "module": "CommonJS",
     "moduleResolution": "Node",
     "esModuleInterop": true,
-    // For nodejs:
     // "lib": ["esnext"],
-    "types": ["node", "jest"],
     // and npm install -D @types/node
     "allowSyntheticDefaultImports": true,
 
