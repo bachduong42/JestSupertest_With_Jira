@@ -1,7 +1,7 @@
-import { globalConfig } from "../config/globalConfig";
-import { HttpMethods } from "../helper/enums";
-import type { Issue } from "../types/type";
-import { apiRequest } from "./apiRequest";
+import { globalConfig } from "../config/loadEnv";
+import { apiRequest } from "../request/apiRequest";
+import { HttpMethods } from "./enums";
+import { Issue } from "./type";
 
 /**
  * This function uses the API to create a new issue in Jira.
@@ -15,8 +15,11 @@ export const createIssue = async (payload: Issue) => {
       method: HttpMethods.POST,
       payload,
       auth: {
-        username: globalConfig.username,
-        password: globalConfig.token,
+        username: globalConfig.credentials.username,
+        password: globalConfig.credentials.token,
+      },
+      headers: {
+        "Content-Type": "application/json",
       },
     });
   } catch (error) {
@@ -37,8 +40,8 @@ export const getIssueById = async (issueId: string) => {
       endpoint: `/rest/api/3/issue/${issueId}`,
       method: HttpMethods.GET,
       auth: {
-        username: globalConfig.username,
-        password: globalConfig.token,
+        username: globalConfig.credentials.username,
+        password: globalConfig.credentials.token,
       },
     });
     return res;
@@ -59,8 +62,8 @@ export const deleteIssueById = async (issueId: string) => {
       endpoint: `/rest/api/3/issue/${issueId}`,
       method: HttpMethods.DELETE,
       auth: {
-        username: globalConfig.username,
-        password: globalConfig.token,
+        username: globalConfig.credentials.username,
+        password: globalConfig.credentials.token,
       },
     });
   } catch (error) {
