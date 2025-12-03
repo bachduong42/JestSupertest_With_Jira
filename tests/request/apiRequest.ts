@@ -1,7 +1,6 @@
-import { HttpMethods } from "../helper/enums";
-import { globalConfig } from "../config/globalConfig";
 import supertest from "supertest";
-import type { APIRequestOptions } from "../types/type";
+import type { APIRequestOptions } from "../common/type";
+import { globalConfig } from "../config/loadEnv";
 
 /**
  * Reusable function to perform API requests using Supertest.
@@ -18,15 +17,14 @@ export const apiRequest = async ({
   payload,
   params,
   headers,
+  auth,
 }: APIRequestOptions) => {
   let req = supertest(globalConfig.baseUrl)[method](endpoint);
-  req = req.auth(globalConfig.username, globalConfig.token);
-
-  if (
-    !headers?.["Content-Type"] &&
-    (method === HttpMethods.POST || method === HttpMethods.PUT)
-  ) {
-    req = req.set("Content-Type", "application/json");
+  if (auth) {
+    req = req.auth(auth.username, auth.password);
+  }
+  if (headers && Object.keys(headers).length > 0) {
+    req = req.set(headers);
   }
   if (payload) req = req.send(payload);
   if (params) req = req.query(params);

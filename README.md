@@ -53,7 +53,6 @@ cd DuongVan_Automation_With_Jira
 
 ```sh
 npm install
-npm install --save-dev jest supertest dotenv faker ajv
 
 ```
 
