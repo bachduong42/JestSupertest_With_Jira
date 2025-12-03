@@ -18,10 +18,12 @@ export const apiRequest = async ({
   payload,
   params,
   headers,
+  auth,
 }: APIRequestOptions) => {
   let req = supertest(globalConfig.baseUrl)[method](endpoint);
-  req = req.auth(globalConfig.username, globalConfig.token);
-
+  if (auth) {
+    req = req.auth(auth.username, auth.password);
+  }
   if (
     !headers?.["Content-Type"] &&
     (method === HttpMethods.POST || method === HttpMethods.PUT)

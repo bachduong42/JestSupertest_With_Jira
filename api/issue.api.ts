@@ -1,3 +1,4 @@
+import { globalConfig } from "../config/globalConfig";
 import { HttpMethods } from "../helper/enums";
 import type { Issue } from "../types/type";
 import { apiRequest } from "./apiRequest";
@@ -13,6 +14,10 @@ export const createIssue = async (payload: Issue) => {
       endpoint: "/rest/api/3/issue",
       method: HttpMethods.POST,
       payload,
+      auth: {
+        username: globalConfig.username,
+        password: globalConfig.token,
+      },
     });
   } catch (error) {
     console.error("Failed to create issue:", error);
@@ -20,11 +25,21 @@ export const createIssue = async (payload: Issue) => {
   }
 };
 
+/**
+ * Retrieve a Jira issue by its issue ID.
+ * @param issueId The unique ID of the issue to retrieve.
+ * @returns The issue data including fields, metadata, and details.
+ */
+
 export const getIssueById = async (issueId: string) => {
   try {
     const res = await apiRequest({
       endpoint: `/rest/api/3/issue/${issueId}`,
       method: HttpMethods.GET,
+      auth: {
+        username: globalConfig.username,
+        password: globalConfig.token,
+      },
     });
     return res;
   } catch (error) {
@@ -33,11 +48,20 @@ export const getIssueById = async (issueId: string) => {
   }
 };
 
+/**
+ * Delete a Jira issue by its issue ID.
+ * @param issueId The unique ID of the issue to be deleted.
+ * @returns The API response (expected status: 204 No Content).
+ */
 export const deleteIssueById = async (issueId: string) => {
   try {
     return await apiRequest({
       endpoint: `/rest/api/3/issue/${issueId}`,
       method: HttpMethods.DELETE,
+      auth: {
+        username: globalConfig.username,
+        password: globalConfig.token,
+      },
     });
   } catch (error) {
     console.error("Failed to delete issue", error);

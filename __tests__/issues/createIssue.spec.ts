@@ -4,33 +4,24 @@ import type { Response } from "supertest";
 import { STATUS_CODES } from "../../helper/constants";
 import { sampleIssueRequiredFields } from "../../data/data";
 import { issueSchema } from "../../schema/issue.schema";
-import supertest from "supertest";
-import { globalConfig } from "../../config/globalConfig";
+import {
+  createIssue,
+  deleteIssueById,
+  getIssueById,
+} from "../../api/issue.api";
 
-describe("Feature - Create an issue", () => {
+describe("POST - v3/api/issue - Create an issue", () => {
   let createdIssue: Response;
   let getData: Response;
 
   afterEach(async () => {
     // Cleanup: delete created issue after testing
-    if (createdIssue?.body?.id) {
-      const res = await supertest(globalConfig.baseUrl)
-        .delete(`/rest/api/3/issue/${createdIssue.body.id}`)
-        .auth(globalConfig.username, globalConfig.token);
-
-      if (res.statusCode !== STATUS_CODES.NO_CONTENT) {
-        console.warn("Failed to delete issue. Status:", res.statusCode);
-      }
-    }
+    await deleteIssueById(createdIssue.body.id);
   });
 
   it("CI-001: Verify that user can create a new issue with valid required fields", async () => {
     //  Create new issue
-    createdIssue = await supertest(globalConfig.baseUrl)
-      .post("/rest/api/3/issue")
-      .auth(globalConfig.username, globalConfig.token)
-      .set("Content-Type", "application/json")
-      .send(sampleIssueRequiredFields);
+    createdIssue = await createIssue(sampleIssueRequiredFields);
 
     // Check status code
     expect(createdIssue.statusCode).toBe(STATUS_CODES.CREATED);
@@ -40,15 +31,10 @@ describe("Feature - Create an issue", () => {
     addFormats(ajv);
     const validate = ajv.compile(issueSchema);
     const isValid = validate(createdIssue.body);
-    if (!isValid) {
-      console.error("Schema validation errors:", validate.errors);
-    }
     expect(isValid).toBe(true);
 
     //GET issue and verify returned data
-    getData = await supertest(globalConfig.baseUrl)
-      .get(`/rest/api/3/issue/${createdIssue.body.id}`)
-      .auth(globalConfig.username, globalConfig.token);
+    getData = await getIssueById(createdIssue.body.id);
 
     // verify id, key, self
     expect(getData.body.id).toBe(createdIssue.body.id);
