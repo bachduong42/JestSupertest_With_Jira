@@ -22,90 +22,96 @@ describe("POST - v3/api/issue - Create an issue", () => {
     }
   });
 
-  it("CI-001: Verify that user can create a new issue with valid required fields", async () => {
-    const payload = generateSampleIssue();
-    //  Create new issue
-    createdIssue = await apiRequest({
-      endpoint: path,
-      method: HttpMethods.POST,
-      payload: payload,
-      auth: {
-        username: globalConfig.credentials.username,
-        password: globalConfig.credentials.token,
-      },
-      headers: {
-        "Content-Type": "application/json",
-      },
+  describe("Positive test cases - POST - v3/api/issue - Create an issue", () => {
+    it("CI-001: Verify that user can create a new issue with valid required fields", async () => {
+      const payload = generateSampleIssue();
+      //  Create new issue
+      createdIssue = await apiRequest({
+        endpoint: path,
+        method: HttpMethods.POST,
+        payload: payload,
+        auth: {
+          username: globalConfig.credentials.username,
+          password: globalConfig.credentials.token,
+        },
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      // Check status code
+      expect(createdIssue.statusCode).toBe(STATUS_CODES.CREATED);
+      createdIssueIds.push(createdIssue.body.id);
+
+      //Schema validation
+      const isSchemaValid = checkSchema(issueSchema, createdIssue.body);
+      expect(isSchemaValid).toBe(true);
+
+      //GET issue and verify returned data
+      fetchedIssue = await getIssueById(createdIssue.body.id);
+
+      // verify id, key, self
+      expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
+      expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
+      expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
+
+      // verify input fields
+      expect(fetchedIssue.body.fields.summary).toBe(payload.fields.summary);
+      expect(fetchedIssue.body.fields.project.id).toBe(
+        payload.fields.project.id
+      );
+      expect(fetchedIssue.body.fields.issuetype.id).toBe(
+        payload.fields.issuetype.id
+      );
     });
 
-    // Check status code
-    expect(createdIssue.statusCode).toBe(STATUS_CODES.CREATED);
-    createdIssueIds.push(createdIssue.body.id);
+    it("CI-002: Verify that user can create a new issue with valid required and optional fields (description, duedate) ", async () => {
+      const payload = generateSampleIssue({
+        description: faker.lorem.paragraph(),
+        dueDate: faker.date.future().toISOString().slice(0, 10),
+      });
+      //  Create new issue
+      createdIssue = await apiRequest({
+        endpoint: path,
+        method: HttpMethods.POST,
+        payload: payload,
+        auth: {
+          username: globalConfig.credentials.username,
+          password: globalConfig.credentials.token,
+        },
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
 
-    //Schema validation
-    const isSchemaValid = checkSchema(issueSchema, createdIssue.body);
-    expect(isSchemaValid).toBe(true);
+      // Check status code
+      expect(createdIssue.statusCode).toBe(STATUS_CODES.CREATED);
+      createdIssueIds.push(createdIssue.body.id);
 
-    //GET issue and verify returned data
-    fetchedIssue = await getIssueById(createdIssue.body.id);
+      //Schema validation
+      const isSchemaValid = checkSchema(issueSchema, createdIssue.body);
+      expect(isSchemaValid).toBe(true);
 
-    // verify id, key, self
-    expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
-    expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
-    expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
+      //GET issue and verify returned data
+      fetchedIssue = await getIssueById(createdIssue.body.id);
 
-    // verify input fields
-    expect(fetchedIssue.body.fields.summary).toBe(payload.fields.summary);
-    expect(fetchedIssue.body.fields.project.id).toBe(payload.fields.project.id);
-    expect(fetchedIssue.body.fields.issuetype.id).toBe(
-      payload.fields.issuetype.id
-    );
-  });
+      // verify id, key, self
+      expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
+      expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
+      expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
 
-  it("CI-002: Verify that user can create a new issue with valid required and optional fields (description, duedate) ", async () => {
-    const payload = generateSampleIssue({
-      description: faker.lorem.paragraph(),
-      dueDate: faker.date.future().toISOString().slice(0, 10),
+      // verify input fields
+      expect(fetchedIssue.body.fields.summary).toBe(payload.fields.summary);
+      expect(fetchedIssue.body.fields.project.id).toBe(
+        payload.fields.project.id
+      );
+      expect(fetchedIssue.body.fields.issuetype.id).toBe(
+        payload.fields.issuetype.id
+      );
+      expect(fetchedIssue.body.fields.description.content[0]).toEqual(
+        payload.fields.description?.content[0]
+      );
+      expect(fetchedIssue.body.fields.duedate).toBe(payload.fields.duedate);
     });
-    //  Create new issue
-    createdIssue = await apiRequest({
-      endpoint: path,
-      method: HttpMethods.POST,
-      payload: payload,
-      auth: {
-        username: globalConfig.credentials.username,
-        password: globalConfig.credentials.token,
-      },
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-
-    // Check status code
-    expect(createdIssue.statusCode).toBe(STATUS_CODES.CREATED);
-    createdIssueIds.push(createdIssue.body.id);
-
-    //Schema validation
-    const isSchemaValid = checkSchema(issueSchema, createdIssue.body);
-    expect(isSchemaValid).toBe(true);
-
-    //GET issue and verify returned data
-    fetchedIssue = await getIssueById(createdIssue.body.id);
-
-    // verify id, key, self
-    expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
-    expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
-    expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
-
-    // verify input fields
-    expect(fetchedIssue.body.fields.summary).toBe(payload.fields.summary);
-    expect(fetchedIssue.body.fields.project.id).toBe(payload.fields.project.id);
-    expect(fetchedIssue.body.fields.issuetype.id).toBe(
-      payload.fields.issuetype.id
-    );
-    expect(fetchedIssue.body.fields.description.content[0]).toEqual(
-      payload.fields.description?.content[0]
-    );
-    expect(fetchedIssue.body.fields.duedate).toBe(payload.fields.duedate);
   });
 });
