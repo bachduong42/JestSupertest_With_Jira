@@ -1,22 +1,22 @@
 import { createIssue, deleteIssueById } from "../../common/requestHelper";
-import { generateSampleIssue } from "../../data/issue/payload";
+import { generatePayLoadIssue } from "../../data/issue/payload";
 import type { Response } from "supertest";
 import { apiRequest } from "../../request/apiRequest";
 import { HttpMethods } from "../../common/enums";
 import { globalConfig } from "../../config/loadEnv";
 import { STATUS_CODES } from "../../common/constants";
-import { checkSchema } from "../../common/commonHelper";
+import { generateIssueID, isSchemaCorrect } from "../../common/commonHelper";
 import { issueGetSchema, issueGetSummarySchema } from "../../data/issue/schema";
 import { Issue } from "../../common/type";
 
 describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
   let createdIssue: Response;
   let payload: Issue;
-  const path = "/rest/api/3/issue";
+  const ENDPOINT_GET_ISSUE = "/rest/api/3/issue";
 
   // Create issue for testing
   beforeAll(async () => {
-    payload = generateSampleIssue();
+    payload = generatePayLoadIssue();
     createdIssue = await createIssue(payload);
   });
 
@@ -29,7 +29,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
     it("GI-001: Verify that user can retrieve an issue successfully with a valid issueId", async () => {
       // Send a request get issue
       const fetchedIssue = await apiRequest({
-        endpoint: `${path}/${createdIssue.body.id}`,
+        endpoint: `${ENDPOINT_GET_ISSUE}/${createdIssue.body.id}`,
         method: HttpMethods.GET,
         auth: {
           username: globalConfig.credentials.username,
@@ -41,7 +41,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       expect(fetchedIssue.statusCode).toBe(STATUS_CODES.SUCCESS);
 
       // Validate response schema using AJV
-      const isSchemaValid = checkSchema(issueGetSchema, fetchedIssue.body);
+      const isSchemaValid = isSchemaCorrect(issueGetSchema, fetchedIssue.body);
       expect(isSchemaValid).toBe(true);
 
       // Validate system fields
@@ -62,7 +62,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
     it("GI-002: Verify that user can retrieve an issue with a valid issueId and selected optional parameters (fields, expand)", async () => {
       // Send a request get issue
       const fetchedIssue = await apiRequest({
-        endpoint: `${path}/${createdIssue.body.id}`,
+        endpoint: `${ENDPOINT_GET_ISSUE}/${createdIssue.body.id}`,
         method: HttpMethods.GET,
         auth: {
           username: globalConfig.credentials.username,
@@ -78,7 +78,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       expect(fetchedIssue.statusCode).toBe(STATUS_CODES.SUCCESS);
 
       // Validate response schema using AJV
-      const isSchemaValid = checkSchema(
+      const isSchemaValid = isSchemaCorrect(
         issueGetSummarySchema,
         fetchedIssue.body
       );
@@ -91,6 +91,69 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
 
       // Validate input fields
       expect(fetchedIssue.body.fields.summary).toBe(payload.fields.summary);
+    });
+  });
+
+  describe("Negative test cases - GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
+    it("GI-003: Verify that user cannot retrieve an issue when the issue does not exist", async () => {
+      const randomIssueID = generateIssueID("valid");
+      // Send a request get issue with random issue id
+      const fetchedIssue = await apiRequest({
+        endpoint: `${ENDPOINT_GET_ISSUE}/${randomIssueID}`,
+        method: HttpMethods.GET,
+        auth: {
+          username: globalConfig.credentials.username,
+          password: globalConfig.credentials.token,
+        },
+      });
+
+      // Validate status code
+      expect(fetchedIssue.statusCode).toBe(STATUS_CODES.NOT_FOUND);
+
+      // Check error message
+      expect(fetchedIssue.body).toHaveProperty("errorMessages");
+      expect(fetchedIssue.body.errorMessages[0]).toBe(
+        "Issue does not exist or you do not have permission to see it."
+      );
+    });
+
+    it("GI-004: Verify that user cannot retrieve an issue with an invalid issueId format", async () => {
+      const randomIssueID = generateIssueID("invalid");
+      // Send a request get issue with invalid issue id format
+      const fetchedIssue = await apiRequest({
+        endpoint: `${ENDPOINT_GET_ISSUE}/${randomIssueID}`,
+        method: HttpMethods.GET,
+        auth: {
+          username: globalConfig.credentials.username,
+          password: globalConfig.credentials.token,
+        },
+      });
+
+      // Validate status code
+      expect(fetchedIssue.statusCode).toBe(STATUS_CODES.NOT_FOUND);
+
+      // Check error message
+      expect(fetchedIssue.body).toHaveProperty("errorMessages");
+      expect(fetchedIssue.body.errorMessages[0]).toBe(
+        "Issue does not exist or you do not have permission to see it."
+      );
+    });
+
+    it("GI-005: Verify that user cannot retrieve an issue without authentication", async () => {
+      // Send a request get issue without authentication
+      const fetchedIssue = await apiRequest({
+        endpoint: `${ENDPOINT_GET_ISSUE}/${createdIssue.body.id}`,
+        method: HttpMethods.GET,
+      });
+
+      // Validate status code
+      expect(fetchedIssue.statusCode).toBe(STATUS_CODES.NOT_FOUND);
+
+      // Check error message
+      expect(fetchedIssue.body).toHaveProperty("errorMessages");
+      expect(fetchedIssue.body.errorMessages[0]).toBe(
+        "Issue does not exist or you do not have permission to see it."
+      );
     });
   });
 });
