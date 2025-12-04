@@ -1,7 +1,5 @@
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
-import { Issue } from "./type";
-import { Response } from "supertest";
 /**
  * Validate if the actual data matches the expected JSON schema.
  * @param expectedSchema - The JSON schema to validate against.
