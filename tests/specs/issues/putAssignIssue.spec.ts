@@ -1,7 +1,11 @@
 import { Response } from "supertest";
-import { createIssue, deleteIssueById } from "../../common/requestHelper";
+import {
+  createIssue,
+  deleteIssueById,
+  getIssueById,
+} from "../../common/requestHelper";
 import { Issue } from "../../common/type";
-import { generateSampleIssue } from "../../data/issue/payload";
+import { generatePayLoadIssue } from "../../data/issue/payload";
 import { apiRequest } from "../../request/apiRequest";
 import { globalConfig } from "../../config/loadEnv";
 import { HttpMethods } from "../../common/enums";
@@ -9,10 +13,11 @@ import { STATUS_CODES } from "../../common/constants";
 
 describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
   let createdIssue: Response;
+  let fetchedIssue: Response;
   let payload: Issue;
   const ENDPOINT_ASSIGN_ISSUE = "/rest/api/3/issue";
   beforeAll(async () => {
-    payload = generateSampleIssue();
+    payload = generatePayLoadIssue();
     createdIssue = await createIssue(payload);
   });
 
@@ -40,6 +45,17 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
       // Validate status code
       expect(response.statusCode).toBe(STATUS_CODES.NO_CONTENT);
       expect(response.body).toEqual("");
+
+      // Retrieve issue and verify data
+      fetchedIssue = await getIssueById(createdIssue.body.id);
+
+      expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
+      expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
+      expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
+
+      expect(fetchedIssue.body.assignee.accountId).toEqual(
+        globalConfig.accountId
+      );
     });
   });
 });
