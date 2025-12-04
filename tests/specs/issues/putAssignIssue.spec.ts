@@ -100,7 +100,7 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
   describe("Negative test cases - PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
     it("AI-003: Verify that user cannot update the assignee when the user is not found", async () => {
       const invalidAccountUser = generateAccountId("invalid");
-      console.log("line 102", invalidAccountUser);
+
       //Send API request to assign the issue with invalid account user
       const response = await apiRequest({
         endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${createdIssue.body.id}/assignee`,
@@ -156,6 +156,52 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
       );
     });
 
-    it("AI-005: Verify that updating the assignee fails when using a field other than accountId", async () => {});
+    it("AI-005: Verify that updating the assignee fails when using a field other than accountId", async () => {
+      const response = await apiRequest({
+        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${createdIssue.body.id}/assignee`,
+        method: HttpMethods.PUT,
+        payload: {
+          name: faker.name.firstName(),
+        },
+        auth: {
+          username: globalConfig.credentials.username,
+          password: globalConfig.credentials.token,
+        },
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      // Validate status code
+      expect(response.statusCode).toBe(STATUS_CODES.BAD_REQUEST);
+
+      // Check error message
+      expect(response.body).toHaveProperty("errorMessages");
+      expect(response.body.errorMessages[0]).toEqual(
+        "'accountId' must be the only user identifying query parameter in GDPR strict mode."
+      );
+    });
+
+    it("AI-006: Verify that user cannot update the assignee without authentication", async () => {
+      const response = await apiRequest({
+        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${createdIssue.body.id}/assignee`,
+        method: HttpMethods.PUT,
+        payload: {
+          accountId: globalConfig.accountId,
+        },
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      // Validate status code
+      expect(response.statusCode).toBe(STATUS_CODES.NOT_FOUND);
+
+      // Check error message
+      expect(response.body).toHaveProperty("errorMessages");
+      expect(response.body.errorMessages[0]).toEqual(
+        "Issue does not exist or you do not have permission to see it."
+      );
+    });
   });
 });
