@@ -52,16 +52,16 @@ describe("POST - v3/api/issue - Create an issue", () => {
       // Retrieve created issue and verify data
       fetchedIssue = await getIssueById(createdIssue.body.id);
 
-      const expectedField = payload.fields;
+      const expectedFields = payload.fields;
       expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
       expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
-      expect(fetchedIssue.body.fields.summary).toBe(expectedField.summary);
+      expect(fetchedIssue.body.fields.summary).toBe(expectedFields.summary);
       expect(fetchedIssue.body.fields.project.id).toBe(
-        expectedField.project.id
+        expectedFields.project.id
       );
       expect(fetchedIssue.body.fields.issuetype.id).toBe(
-        expectedField.issuetype.id
+        expectedFields.issuetype.id
       );
     });
 
@@ -97,21 +97,21 @@ describe("POST - v3/api/issue - Create an issue", () => {
       // Retrieve created issue and verify data
       fetchedIssue = await getIssueById(createdIssue.body.id);
 
-      const expectedField = payload.fields;
+      const expectedFields = payload.fields;
       expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
       expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
-      expect(fetchedIssue.body.fields.summary).toBe(expectedField.summary);
+      expect(fetchedIssue.body.fields.summary).toBe(expectedFields.summary);
       expect(fetchedIssue.body.fields.project.id).toBe(
-        expectedField.project.id
+        expectedFields.project.id
       );
       expect(fetchedIssue.body.fields.issuetype.id).toBe(
-        expectedField.issuetype.id
+        expectedFields.issuetype.id
       );
       expect(fetchedIssue.body.fields.description.content[0]).toEqual(
-        expectedField.description?.content[0]
+        expectedFields.description?.content[0]
       );
-      expect(fetchedIssue.body.fields.duedate).toBe(expectedField.duedate);
+      expect(fetchedIssue.body.fields.duedate).toBe(expectedFields.duedate);
     });
   });
 });
