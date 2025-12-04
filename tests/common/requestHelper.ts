@@ -71,3 +71,32 @@ export const deleteIssueById = async (issueId: string) => {
     throw error;
   }
 };
+
+/**
+ * Assign a Jira issue to a specific user.
+ * @param issueId The unique ID of the issue to be assigned.
+ * @param accountId The account ID of the user to whom the issue will be assigned.
+ * @returns The API response after assigning the issue (expected status: 204 No Content).
+ * @throws Will throw an error if the API request fails.
+ */
+export const assignIssue = async (issueId: string, accountId: string) => {
+  try {
+    return await apiRequest({
+      endpoint: `/rest/api/3/issue/${issueId}/assignee`,
+      method: HttpMethods.PUT,
+      payload: {
+        accountId: accountId,
+      },
+      auth: {
+        username: globalConfig.credentials.username,
+        password: globalConfig.credentials.token,
+      },
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+  } catch (error) {
+    console.error("Failed to delete issue", error);
+    throw error;
+  }
+};
