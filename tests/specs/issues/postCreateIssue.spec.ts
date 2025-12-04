@@ -12,7 +12,7 @@ import faker from "faker";
 describe("POST - v3/api/issue - Create an issue", () => {
   let createdIssue: Response;
   let fetchedIssue: Response;
-  const path = "/rest/api/3/issue";
+  const ENDPOINT_CREATE_ISSUE = "/rest/api/3/issue";
   const createdIssueIds: string[] = [];
 
   // Cleanup: delete created issues after testing
@@ -25,9 +25,9 @@ describe("POST - v3/api/issue - Create an issue", () => {
   describe("Positive test cases - POST - v3/api/issue - Create an issue", () => {
     it("CI-001: Verify that user can create a new issue with valid required fields", async () => {
       const payload = generatePayLoadIssue();
-      //  Create new issue
+      // Send request to create a new issue
       createdIssue = await apiRequest({
-        endpoint: path,
+        endpoint: ENDPOINT_CREATE_ISSUE,
         method: HttpMethods.POST,
         payload: payload,
         auth: {
@@ -39,23 +39,25 @@ describe("POST - v3/api/issue - Create an issue", () => {
         },
       });
 
-      // Check status code
+      // Validate status code
       expect(createdIssue.statusCode).toBe(STATUS_CODES.CREATED);
+
+      // Store created issue ID for cleanup after tests
       createdIssueIds.push(createdIssue.body.id);
 
-      //Schema validation
+      // Validate response body schema using AJV
       const isSchemaValid = checkSchema(issueSchema, createdIssue.body);
       expect(isSchemaValid).toBe(true);
 
-      //GET issue and verify returned data
+      // Retrieve the created issue for field validation
       fetchedIssue = await getIssueById(createdIssue.body.id);
 
-      // verify id, key, self
+      // Validate system-generated fields
       expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
       expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
 
-      // verify input fields
+      // Validate required input fields match the payload
       expect(fetchedIssue.body.fields.summary).toBe(payload.fields.summary);
       expect(fetchedIssue.body.fields.project.id).toBe(
         payload.fields.project.id
@@ -70,9 +72,9 @@ describe("POST - v3/api/issue - Create an issue", () => {
         description: faker.lorem.paragraph(),
         dueDate: faker.date.future().toISOString().slice(0, 10),
       });
-      //  Create new issue
+      //  Send request to create a new issue
       createdIssue = await apiRequest({
-        endpoint: path,
+        endpoint: ENDPOINT_CREATE_ISSUE,
         method: HttpMethods.POST,
         payload: payload,
         auth: {
@@ -84,23 +86,25 @@ describe("POST - v3/api/issue - Create an issue", () => {
         },
       });
 
-      // Check status code
+      // Validate status code
       expect(createdIssue.statusCode).toBe(STATUS_CODES.CREATED);
+
+      // Store created issue ID for cleanup after tests
       createdIssueIds.push(createdIssue.body.id);
 
-      //Schema validation
+      // Validate response body schema using AJV
       const isSchemaValid = checkSchema(issueSchema, createdIssue.body);
       expect(isSchemaValid).toBe(true);
 
-      //GET issue and verify returned data
+      // Retrieve the created issue for field validation
       fetchedIssue = await getIssueById(createdIssue.body.id);
 
-      // verify id, key, self
+      // Validate system-generated fields
       expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
       expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
 
-      // verify input fields
+      // Validate required fields from payload
       expect(fetchedIssue.body.fields.summary).toBe(payload.fields.summary);
       expect(fetchedIssue.body.fields.project.id).toBe(
         payload.fields.project.id
@@ -108,6 +112,8 @@ describe("POST - v3/api/issue - Create an issue", () => {
       expect(fetchedIssue.body.fields.issuetype.id).toBe(
         payload.fields.issuetype.id
       );
+
+      // Validate optional fields
       expect(fetchedIssue.body.fields.description.content[0]).toEqual(
         payload.fields.description?.content[0]
       );
