@@ -33,24 +33,40 @@ export const apiRequest = async ({
   return req;
 };
 
+/**
+ * Make a POST request using shared API request helper.
+ * Automatically sets the HTTP method to POST.
+ */
 export const postRequest = async (
   options: Omit<APIRequestOptions, "method">
 ) => {
   return apiRequest({ ...options, method: HttpMethods.POST });
 };
 
+/**
+ * Make a GET request using shared API request helper.
+ * Automatically sets the HTTP method to GET.
+ */
 export const getRequest = async (
   options: Omit<APIRequestOptions, "method" | "payload">
 ) => {
   return apiRequest({ ...options, method: HttpMethods.GET });
 };
 
+/**
+ * Make a PUT request using shared API request helper.
+ * Automatically sets the HTTP method to PUT.
+ */
 export const putRequest = async (
   options: Omit<APIRequestOptions, "method">
 ) => {
   return apiRequest({ ...options, method: HttpMethods.PUT });
 };
 
+/**
+ * Make a DELETE request using shared API request helper.
+ * Automatically sets the HTTP method to DELETE.
+ */
 export const deleteRequest = async (
   options: Omit<APIRequestOptions, "method">
 ) => {
