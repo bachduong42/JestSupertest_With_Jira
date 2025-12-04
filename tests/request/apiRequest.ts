@@ -1,6 +1,7 @@
 import supertest from "supertest";
 import type { APIRequestOptions } from "../common/type";
 import { globalConfig } from "../config/loadEnv";
+import { HttpMethods } from "../common/enums";
 
 /**
  * Reusable function to perform API requests using Supertest.
@@ -30,4 +31,28 @@ export const apiRequest = async ({
   if (params) req = req.query(params);
 
   return req;
+};
+
+export const postRequest = async (
+  options: Omit<APIRequestOptions, "method">
+) => {
+  return apiRequest({ ...options, method: HttpMethods.POST });
+};
+
+export const getRequest = async (
+  options: Omit<APIRequestOptions, "method" | "payload">
+) => {
+  return apiRequest({ ...options, method: HttpMethods.GET });
+};
+
+export const putRequest = async (
+  options: Omit<APIRequestOptions, "method">
+) => {
+  return apiRequest({ ...options, method: HttpMethods.PUT });
+};
+
+export const deleteRequest = async (
+  options: Omit<APIRequestOptions, "method">
+) => {
+  return apiRequest({ ...options, method: HttpMethods.DELETE });
 };

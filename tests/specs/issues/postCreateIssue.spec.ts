@@ -4,10 +4,9 @@ import { generatePayLoadIssue } from "../../data/issue/payload";
 import { issueSchema } from "../../data/issue/schema";
 import { deleteIssueById, getIssueById } from "../../common/requestHelper";
 import { checkSchema } from "../../common/commonHelper";
-import { apiRequest } from "../../request/apiRequest";
+import { apiRequest, postRequest } from "../../request/apiRequest";
 import { HttpMethods } from "../../common/enums";
 import { globalConfig } from "../../config/loadEnv";
-import faker from "faker";
 
 describe("POST - v3/api/issue - Create an issue", () => {
   let createdIssue: Response;
@@ -72,9 +71,8 @@ describe("POST - v3/api/issue - Create an issue", () => {
         summary: "",
       });
       // Send request to create a new issue
-      createdIssue = await apiRequest({
+      createdIssue = await postRequest({
         endpoint: path,
-        method: HttpMethods.POST,
         payload: payload,
         auth: {
           username: globalConfig.credentials.username,
@@ -85,11 +83,11 @@ describe("POST - v3/api/issue - Create an issue", () => {
         },
       });
 
-      // Check status code
+      // Validate status code
       expect(createdIssue.statusCode).toBe(STATUS_CODES.BAD_REQUEST);
       createdIssueIds.push(createdIssue.body.id);
 
-      //Check error message
+      // Check error message
       expect(createdIssue.body).toHaveProperty("errors");
       expect(createdIssue.body.errors).toHaveProperty("summary");
       expect(createdIssue.body.errors.summary).toEqual(
@@ -102,9 +100,8 @@ describe("POST - v3/api/issue - Create an issue", () => {
         dueDate: "duedate is a string",
       });
       //  Send request to create a new issue
-      createdIssue = await apiRequest({
+      createdIssue = await postRequest({
         endpoint: path,
-        method: HttpMethods.POST,
         payload: payload,
         auth: {
           username: globalConfig.credentials.username,
@@ -115,11 +112,11 @@ describe("POST - v3/api/issue - Create an issue", () => {
         },
       });
 
-      // Check status code
+      // Validate status code
       expect(createdIssue.statusCode).toBe(STATUS_CODES.BAD_REQUEST);
       createdIssueIds.push(createdIssue.body.id);
 
-      //Check error message
+      // Check error message
       expect(createdIssue.body).toHaveProperty("errors");
       expect(createdIssue.body.errors).toHaveProperty("duedate");
       expect(createdIssue.body.errors.duedate).toEqual(
@@ -130,20 +127,19 @@ describe("POST - v3/api/issue - Create an issue", () => {
     it("CI-005: Verify that user cannot create a new issue without authentication", async () => {
       const payload = generatePayLoadIssue();
       //  Send request to create a new issue without authentication
-      createdIssue = await apiRequest({
+      createdIssue = await postRequest({
         endpoint: path,
-        method: HttpMethods.POST,
         payload: payload,
         headers: {
           "Content-Type": "application/json",
         },
       });
 
-      // Check status code
+      // Validate status code
       expect(createdIssue.statusCode).toBe(STATUS_CODES.UNAUTHORIZED);
       createdIssueIds.push(createdIssue.body.id);
 
-      //Check error message
+      // Check error message
       expect(createdIssue.body).toHaveProperty("errorMessages");
       expect(createdIssue.body.errorMessages).toContain(
         "You do not have permission to create issues in this project."
