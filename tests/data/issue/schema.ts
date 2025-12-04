@@ -64,8 +64,6 @@ export const issueGetSummarySchema = {
       properties: {
         summary: { type: "string" },
       },
-      additionalProperties: false,
     },
   },
-  additionalProperties: false,
 };
