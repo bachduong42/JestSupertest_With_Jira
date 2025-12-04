@@ -6,7 +6,7 @@ import addFormats from "ajv-formats";
  * @param actualData - The data object to be validated.
  * @returns `true` if data matches the schema, otherwise `false`.
  */
-export function checkSchema(expectedSchema: object, actualData: object) {
+export function isSchemaCorrect(expectedSchema: object, actualData: object) {
   const ajv = new Ajv({ allErrors: true, strict: false });
   addFormats(ajv);
   const validate = ajv.compile(expectedSchema);
