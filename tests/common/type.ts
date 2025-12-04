@@ -3,7 +3,7 @@ import type { HttpMethods } from "./enums";
 export interface APIRequestOptions {
   endpoint: string;
   method: HttpMethods;
-  payload?: Issue;
+  payload?: Issue | any;
   params?: Record<string, string>;
   headers?: Record<string, string>;
   auth?: {
@@ -29,6 +29,7 @@ export interface Issue {
         }>;
       }>;
     };
+    accountId?: string;
     [key: string]: any;
   };
   update?: Record<string, any>;
