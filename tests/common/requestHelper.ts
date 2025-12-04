@@ -1,11 +1,5 @@
 import { globalConfig } from "../config/loadEnv";
-import {
-  apiRequest,
-  deleteRequest,
-  getRequest,
-  postRequest,
-} from "../request/apiRequest";
-import { HttpMethods } from "./enums";
+import { deleteRequest, getRequest, postRequest } from "../request/apiRequest";
 import { Issue } from "./type";
 
 /**
