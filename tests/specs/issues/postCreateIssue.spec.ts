@@ -3,7 +3,7 @@ import { STATUS_CODES } from "../../common/constants";
 import { generatePayLoadIssue } from "../../data/issue/payload";
 import { issueSchema } from "../../data/issue/schema";
 import { deleteIssueById, getIssueById } from "../../common/requestHelper";
-import { checkSchema } from "../../common/commonHelper";
+import { isSchemaCorrect } from "../../common/commonHelper";
 import { apiRequest } from "../../request/apiRequest";
 import { HttpMethods } from "../../common/enums";
 import { globalConfig } from "../../config/loadEnv";
@@ -46,21 +46,22 @@ describe("POST - v3/api/issue - Create an issue", () => {
       createdIssueIds.push(createdIssue.body.id);
 
       // Validate response body schema
-      const isSchemaValid = checkSchema(issueSchema, createdIssue.body);
+      const isSchemaValid = isSchemaCorrect(issueSchema, createdIssue.body);
       expect(isSchemaValid).toBe(true);
 
       // Retrieve created issue and verify data
       fetchedIssue = await getIssueById(createdIssue.body.id);
 
+      const expectedField = payload.fields;
       expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
       expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
-      expect(fetchedIssue.body.fields.summary).toBe(payload.fields.summary);
+      expect(fetchedIssue.body.fields.summary).toBe(expectedField.summary);
       expect(fetchedIssue.body.fields.project.id).toBe(
-        payload.fields.project.id
+        expectedField.project.id
       );
       expect(fetchedIssue.body.fields.issuetype.id).toBe(
-        payload.fields.issuetype.id
+        expectedField.issuetype.id
       );
     });
 
@@ -90,26 +91,27 @@ describe("POST - v3/api/issue - Create an issue", () => {
       createdIssueIds.push(createdIssue.body.id);
 
       // Validate response body schema
-      const isSchemaValid = checkSchema(issueSchema, createdIssue.body);
+      const isSchemaValid = isSchemaCorrect(issueSchema, createdIssue.body);
       expect(isSchemaValid).toBe(true);
 
       // Retrieve created issue and verify data
       fetchedIssue = await getIssueById(createdIssue.body.id);
 
+      const expectedField = payload.fields;
       expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
       expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
-      expect(fetchedIssue.body.fields.summary).toBe(payload.fields.summary);
+      expect(fetchedIssue.body.fields.summary).toBe(expectedField.summary);
       expect(fetchedIssue.body.fields.project.id).toBe(
-        payload.fields.project.id
+        expectedField.project.id
       );
       expect(fetchedIssue.body.fields.issuetype.id).toBe(
-        payload.fields.issuetype.id
+        expectedField.issuetype.id
       );
       expect(fetchedIssue.body.fields.description.content[0]).toEqual(
-        payload.fields.description?.content[0]
+        expectedField.description?.content[0]
       );
-      expect(fetchedIssue.body.fields.duedate).toBe(payload.fields.duedate);
+      expect(fetchedIssue.body.fields.duedate).toBe(expectedField.duedate);
     });
   });
 });
