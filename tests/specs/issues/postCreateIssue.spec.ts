@@ -1,6 +1,6 @@
 import type { Response } from "supertest";
 import { STATUS_CODES } from "../../common/constants";
-import { generateSampleIssue } from "../../data/issue/payload";
+import { generatePayLoadIssue } from "../../data/issue/payload";
 import { issueSchema } from "../../data/issue/schema";
 import { deleteIssueById, getIssueById } from "../../common/requestHelper";
 import { checkSchema } from "../../common/commonHelper";
@@ -24,7 +24,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
 
   describe("Positive test cases - POST - v3/api/issue - Create an issue", () => {
     it("CI-001: Verify that user can create a new issue with valid required fields", async () => {
-      const payload = generateSampleIssue();
+      const payload = generatePayLoadIssue();
       //  Create new issue
       createdIssue = await apiRequest({
         endpoint: path,
@@ -66,7 +66,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
     });
 
     it("CI-002: Verify that user can create a new issue with valid required and optional fields (description, duedate) ", async () => {
-      const payload = generateSampleIssue({
+      const payload = generatePayLoadIssue({
         description: faker.lorem.paragraph(),
         dueDate: faker.date.future().toISOString().slice(0, 10),
       });
