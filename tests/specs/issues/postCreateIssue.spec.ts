@@ -45,19 +45,16 @@ describe("POST - v3/api/issue - Create an issue", () => {
       // Store created issue ID for cleanup after tests
       createdIssueIds.push(createdIssue.body.id);
 
-      // Validate response body schema using AJV
+      // Validate response body schema
       const isSchemaValid = checkSchema(issueSchema, createdIssue.body);
       expect(isSchemaValid).toBe(true);
 
-      // Retrieve the created issue for field validation
+      // Retrieve created issue and verify data
       fetchedIssue = await getIssueById(createdIssue.body.id);
 
-      // Validate system-generated fields
       expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
       expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
-
-      // Validate required input fields match the payload
       expect(fetchedIssue.body.fields.summary).toBe(payload.fields.summary);
       expect(fetchedIssue.body.fields.project.id).toBe(
         payload.fields.project.id
@@ -92,19 +89,16 @@ describe("POST - v3/api/issue - Create an issue", () => {
       // Store created issue ID for cleanup after tests
       createdIssueIds.push(createdIssue.body.id);
 
-      // Validate response body schema using AJV
+      // Validate response body schema
       const isSchemaValid = checkSchema(issueSchema, createdIssue.body);
       expect(isSchemaValid).toBe(true);
 
-      // Retrieve the created issue for field validation
+      // Retrieve created issue and verify data
       fetchedIssue = await getIssueById(createdIssue.body.id);
 
-      // Validate system-generated fields
       expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
       expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
-
-      // Validate required fields from payload
       expect(fetchedIssue.body.fields.summary).toBe(payload.fields.summary);
       expect(fetchedIssue.body.fields.project.id).toBe(
         payload.fields.project.id
@@ -112,8 +106,6 @@ describe("POST - v3/api/issue - Create an issue", () => {
       expect(fetchedIssue.body.fields.issuetype.id).toBe(
         payload.fields.issuetype.id
       );
-
-      // Validate optional fields
       expect(fetchedIssue.body.fields.description.content[0]).toEqual(
         payload.fields.description?.content[0]
       );
