@@ -6,7 +6,8 @@ import { globalConfig } from "../../config/loadEnv";
  * @param options Optional fields to override or add (e.g., description, dueDate)
  * @returns A new Issue object
  */
-export const generateSampleIssue = (options?: {
+export const generatePayLoadIssue = (options?: {
+  summary?: string;
   description?: string;
   dueDate?: string;
   [key: string]: any;
@@ -15,7 +16,7 @@ export const generateSampleIssue = (options?: {
     fields: {
       issuetype: { id: globalConfig.project.issueTypeId },
       project: { id: globalConfig.project.id },
-      summary: faker.lorem.sentence(),
+      summary: options?.summary ?? faker.lorem.sentence(),
     },
   };
 
