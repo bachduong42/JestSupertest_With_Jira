@@ -20,6 +20,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
   let payload: Issue;
   let issueId: string;
   const ENDPOINT_GET_ISSUE = "/rest/api/3/issue";
+  const authToken = getBasicAuthHeader();
 
   // Create issue for testing
   beforeAll(async () => {
@@ -38,7 +39,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       // Send a request get issue
       const fetchedIssue = await getRequest({
         endpoint: `${ENDPOINT_GET_ISSUE}/${issueId}`,
-        auth: getBasicAuthHeader(),
+        auth: authToken,
       });
 
       // Validate status code
@@ -67,7 +68,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       // Send a request get issue
       const fetchedIssue = await getRequest({
         endpoint: `${ENDPOINT_GET_ISSUE}/${issueId}`,
-        auth: getBasicAuthHeader(),
+        auth: authToken,
         params: {
           fields: "summary",
         },
@@ -99,7 +100,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       // Send a request get issue with random issue id
       const fetchedIssue = await getRequest({
         endpoint: `${ENDPOINT_GET_ISSUE}/${randomIssueID}`,
-        auth: getBasicAuthHeader(),
+        auth: authToken,
       });
 
       // Validate status code
@@ -118,7 +119,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       // Send a request get issue with invalid issue id format
       const fetchedIssue = await getRequest({
         endpoint: `${ENDPOINT_GET_ISSUE}/${invalidIssueId}`,
-        auth: getBasicAuthHeader(),
+        auth: authToken,
       });
 
       // Validate status code
