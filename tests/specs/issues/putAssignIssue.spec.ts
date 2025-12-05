@@ -9,7 +9,11 @@ import { Issue } from "../../common/type";
 import { generatePayLoadIssue } from "../../data/issue/payload";
 import { putRequest } from "../../request/apiRequest";
 import { globalConfig } from "../../config/loadEnv";
-import { ERROR_MESSAGES, STATUS_CODES } from "../../common/constants";
+import {
+  EMPTY_VALUE,
+  ERROR_MESSAGES,
+  STATUS_CODES,
+} from "../../common/constants";
 import {
   generateAccountId,
   getBasicAuthHeader,
@@ -89,7 +93,7 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
 
   describe("Negative test cases - Assign issue", () => {
     it("AI-003: Verify that user cannot update the assignee when the user is not found", async () => {
-      const invalidAccountUser = generateAccountId("randomAccountId");
+      const invalidAccountUser = generateAccountId();
 
       //Send API request to assign the issue with invalid account user
       const response = await putRequest({
@@ -112,7 +116,7 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
     });
 
     it("AI-004: Verify that user cannot update the assignee when accountId is empty", async () => {
-      const invalidAccountUser = generateAccountId("empty");
+      const invalidAccountUser = EMPTY_VALUE;
 
       //Send API request to assign the issue with invalid account user
       const response = await putRequest({
