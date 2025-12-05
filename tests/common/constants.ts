@@ -16,3 +16,5 @@ export const ERROR_MESSAGES = {
   NO_PERMISSION_GET_ISSUE:
     "Issue does not exist or you do not have permission to see it.",
 };
+
+export const INVALID_ISSUE_ID = "invalid-id";

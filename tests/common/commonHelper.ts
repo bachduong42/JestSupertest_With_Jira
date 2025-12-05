@@ -19,13 +19,8 @@ export function isSchemaCorrect(expectedSchema: object, actualData: object) {
  * @param type - "valid" to generate a numeric ID, "invalid" to generate an invalid alphanumeric ID with special characters.
  * @returns A number if type is "valid", otherwise a string containing letters, numbers, and special characters.
  */
-export function generateIssueID(type: "valid" | "invalid") {
-  if (type === "valid") {
-    const randomNumber = faker.datatype.number({ min: 1000, max: 9999 });
-    return randomNumber;
-  } else {
-    return faker.random.alphaNumeric(4) + "!@$";
-  }
+export function generateIssueID() {
+  return faker.datatype.number({ min: 1000, max: 9999 });
 }
 
 /**

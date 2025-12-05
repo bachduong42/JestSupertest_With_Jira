@@ -2,7 +2,11 @@ import { createIssue, deleteIssueById } from "../../common/requestHelper";
 import { generatePayLoadIssue } from "../../data/issue/payload";
 import type { Response } from "supertest";
 import { getRequest } from "../../request/apiRequest";
-import { ERROR_MESSAGES, STATUS_CODES } from "../../common/constants";
+import {
+  ERROR_MESSAGES,
+  INVALID_ISSUE_ID,
+  STATUS_CODES,
+} from "../../common/constants";
 import {
   generateIssueID,
   getToken,
@@ -89,7 +93,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
 
   describe("Negative test cases", () => {
     it("GI-003: Verify that user cannot retrieve an issue when the issue does not exist", async () => {
-      const randomIssueID = generateIssueID("valid");
+      const randomIssueID = generateIssueID();
       // Send a request get issue with random issue id
       const fetchedIssue = await getRequest({
         endpoint: `${ENDPOINT_GET_ISSUE}/${randomIssueID}`,
@@ -108,10 +112,10 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
     });
 
     it("GI-004: Verify that user cannot retrieve an issue with an invalid issueId format", async () => {
-      const randomIssueID = generateIssueID("invalid");
+      const invalidIssueId = INVALID_ISSUE_ID;
       // Send a request get issue with invalid issue id format
       const fetchedIssue = await getRequest({
-        endpoint: `${ENDPOINT_GET_ISSUE}/${randomIssueID}`,
+        endpoint: `${ENDPOINT_GET_ISSUE}/${invalidIssueId}`,
         auth: getToken(),
       });
 
