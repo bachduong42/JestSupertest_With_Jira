@@ -6,10 +6,7 @@ export interface APIRequestOptions {
   payload?: Issue;
   params?: Record<string, string>;
   headers?: Record<string, string>;
-  auth?: {
-    username: string;
-    password: string;
-  };
+  auth?: string;
 }
 
 export interface Issue {

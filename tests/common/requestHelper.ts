@@ -1,5 +1,6 @@
 import { globalConfig } from "../config/loadEnv";
 import { deleteRequest, getRequest, postRequest } from "../request/apiRequest";
+import { getBasicAuthHeader } from "./commonHelper";
 import { Issue } from "./type";
 
 /**
@@ -12,10 +13,7 @@ export const createIssue = async (payload: Issue) => {
     return await postRequest({
       endpoint: "/rest/api/3/issue",
       payload,
-      auth: {
-        username: globalConfig.credentials.username,
-        password: globalConfig.credentials.token,
-      },
+      auth: getBasicAuthHeader(),
       headers: {
         "Content-Type": "application/json",
       },
@@ -35,10 +33,7 @@ export const getIssueById = async (issueId: string) => {
   try {
     const res = await getRequest({
       endpoint: `/rest/api/3/issue/${issueId}`,
-      auth: {
-        username: globalConfig.credentials.username,
-        password: globalConfig.credentials.token,
-      },
+      auth: getBasicAuthHeader(),
     });
     return res;
   } catch (error) {
@@ -56,10 +51,7 @@ export const deleteIssueById = async (issueId: string) => {
   try {
     return await deleteRequest({
       endpoint: `/rest/api/3/issue/${issueId}`,
-      auth: {
-        username: globalConfig.credentials.username,
-        password: globalConfig.credentials.token,
-      },
+      auth: getBasicAuthHeader(),
     });
   } catch (error) {
     console.error("Failed to delete issue", error);

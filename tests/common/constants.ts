@@ -13,4 +13,8 @@ export const STATUS_CODES = {
 export const ERROR_MESSAGES = {
   NO_PERMISSION_CREATE_ISSUE:
     "You do not have permission to create issues in this project.",
+  NO_PERMISSION_GET_ISSUE:
+    "Issue does not exist or you do not have permission to see it.",
 };
+
+export const INVALID_ISSUE_ID = "invalid-id";
