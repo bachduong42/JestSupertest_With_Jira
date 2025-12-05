@@ -27,7 +27,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
     await deleteIssueById(createdIssue.body.id);
   });
 
-  describe("Positive test cases - GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
+  describe("Positive test cases", () => {
     it("GI-001: Verify that user can retrieve an issue successfully with a valid issueId", async () => {
       // Send a request get issue
       const fetchedIssue = await getRequest({
@@ -87,7 +87,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
     });
   });
 
-  describe("Negative test cases - GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
+  describe("Negative test cases", () => {
     it("GI-003: Verify that user cannot retrieve an issue when the issue does not exist", async () => {
       const randomIssueID = generateIssueID("valid");
       // Send a request get issue with random issue id
@@ -101,6 +101,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
 
       // Check error message
       expect(fetchedIssue.body).toHaveProperty("errorMessages");
+      expect(fetchedIssue.body.errorMessages.length).toEqual(1);
       expect(fetchedIssue.body.errorMessages[0]).toBe(
         ERROR_MESSAGES.NO_PERMISSION_GET_ISSUE
       );
@@ -119,6 +120,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
 
       // Check error message
       expect(fetchedIssue.body).toHaveProperty("errorMessages");
+      expect(fetchedIssue.body.errorMessages.length).toEqual(1);
       expect(fetchedIssue.body.errorMessages[0]).toBe(
         ERROR_MESSAGES.NO_PERMISSION_GET_ISSUE
       );
@@ -135,6 +137,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
 
       // Check error message
       expect(fetchedIssue.body).toHaveProperty("errorMessages");
+      expect(fetchedIssue.body.errorMessages.length).toEqual(1);
       expect(fetchedIssue.body.errorMessages[0]).toBe(
         ERROR_MESSAGES.NO_PERMISSION_GET_ISSUE
       );
