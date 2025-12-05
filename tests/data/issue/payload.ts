@@ -7,7 +7,7 @@ import { globalConfig } from "../../config/loadEnv";
  * @returns A new Issue object
  */
 export const generatePayLoadIssue = (options?: {
-  summary?: string;
+  summary?: "missing" | "empty";
   description?: string;
   dueDate?: string;
   [key: string]: any;
@@ -16,13 +16,19 @@ export const generatePayLoadIssue = (options?: {
     fields: {
       issuetype: { id: globalConfig.project.issueTypeId },
       project: { id: globalConfig.project.id },
-      summary: options?.summary ?? faker.lorem.sentence(),
     },
   };
+  const summary = options?.summary;
+  if (summary === undefined) {
+    basePayload.fields.summary = faker.lorem.sentence();
+  } else if (summary === "empty") {
+    basePayload.fields.summary = "";
+  } else if (summary === "missing") {
+  }
 
   if (!options) return basePayload;
 
-  const { description, dueDate, ...rest } = options;
+  const { summary: _ignored, description, dueDate, ...rest } = options;
 
   basePayload.fields = {
     ...basePayload.fields,

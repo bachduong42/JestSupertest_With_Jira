@@ -1,5 +1,5 @@
 import type { Response } from "supertest";
-import { STATUS_CODES } from "../../common/constants";
+import { ERROR_MESSAGES, STATUS_CODES } from "../../common/constants";
 import { generatePayLoadIssue } from "../../data/issue/payload";
 import { issueSchema } from "../../data/issue/schema";
 import { deleteIssueById, getIssueById } from "../../common/requestHelper";
@@ -30,9 +30,6 @@ describe("POST - v3/api/issue - Create an issue", () => {
         auth: {
           username: globalConfig.credentials.username,
           password: globalConfig.credentials.token,
-        },
-        headers: {
-          "Content-Type": "application/json",
         },
       });
 
@@ -75,9 +72,6 @@ describe("POST - v3/api/issue - Create an issue", () => {
           username: globalConfig.credentials.username,
           password: globalConfig.credentials.token,
         },
-        headers: {
-          "Content-Type": "application/json",
-        },
       });
 
       // Validate status code
@@ -113,9 +107,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
 
   describe("Negative test cases - POST - v3/api/issue - Create an issue", () => {
     it("CI-003: Verify that user cannot create a new issue when the Summary field is missing", async () => {
-      const payload = generatePayLoadIssue({
-        summary: "",
-      });
+      const payload = generatePayLoadIssue({ summary: "missing" });
       // Send request to create a new issue
       createdIssue = await postRequest({
         endpoint: ENDPOINT_CREATE_ISSUE,
@@ -123,9 +115,6 @@ describe("POST - v3/api/issue - Create an issue", () => {
         auth: {
           username: globalConfig.credentials.username,
           password: globalConfig.credentials.token,
-        },
-        headers: {
-          "Content-Type": "application/json",
         },
       });
 
@@ -152,9 +141,6 @@ describe("POST - v3/api/issue - Create an issue", () => {
           username: globalConfig.credentials.username,
           password: globalConfig.credentials.token,
         },
-        headers: {
-          "Content-Type": "application/json",
-        },
       });
 
       // Validate status code
@@ -174,9 +160,6 @@ describe("POST - v3/api/issue - Create an issue", () => {
       createdIssue = await postRequest({
         endpoint: ENDPOINT_CREATE_ISSUE,
         payload: payload,
-        headers: {
-          "Content-Type": "application/json",
-        },
       });
 
       // Validate status code
@@ -185,7 +168,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
       // Check error message
       expect(createdIssue.body).toHaveProperty("errorMessages");
       expect(createdIssue.body.errorMessages).toContain(
-        "You do not have permission to create issues in this project."
+        ERROR_MESSAGES.NO_PERMISSION_CREATE_ISSUE
       );
     });
   });

@@ -24,9 +24,11 @@ export const apiRequest = async ({
   if (auth) {
     req = req.auth(auth.username, auth.password);
   }
-  if (headers && Object.keys(headers).length > 0) {
-    req = req.set(headers);
-  }
+  const customHeaders = {
+    "Content-Type": "application/json",
+    ...(headers || {}),
+  };
+  req = req.set(customHeaders);
   if (payload) req = req.send(payload);
   if (params) req = req.query(params);
 
@@ -35,7 +37,11 @@ export const apiRequest = async ({
 
 /**
  * Make a POST request using shared API request helper.
- * Automatically sets the HTTP method to POST.
+ * @param options - The request options excluding the HTTP method.
+ * Includes URL, headers, data, and query parameters.
+ * The `method` field is intentionally omitted because it is set internally.
+ *
+ * @returns The API response from the request helper.
  */
 export const postRequest = async (
   options: Omit<APIRequestOptions, "method">
@@ -45,7 +51,9 @@ export const postRequest = async (
 
 /**
  * Make a GET request using shared API request helper.
- * Automatically sets the HTTP method to GET.
+ * @param options - The request options excluding the HTTP method and payload.
+ * Includes URL, headers, and query parameters.
+ * @returns The API response from the request helper.
  */
 export const getRequest = async (
   options: Omit<APIRequestOptions, "method" | "payload">
@@ -55,7 +63,10 @@ export const getRequest = async (
 
 /**
  * Make a PUT request using shared API request helper.
- * Automatically sets the HTTP method to PUT.
+ * @param options - The request options excluding the HTTP method.
+ * Includes URL, headers, and payload for updating resources.
+ * The `method` field is intentionally omitted because it is set internally.
+ * @returns The API response from the request helper.
  */
 export const putRequest = async (
   options: Omit<APIRequestOptions, "method">
@@ -65,7 +76,10 @@ export const putRequest = async (
 
 /**
  * Make a DELETE request using shared API request helper.
- * Automatically sets the HTTP method to DELETE.
+ * @param options - The request options excluding the HTTP method.
+ * Includes URL, headers, and optionally query parameters.
+ * The `method` field is intentionally omitted because it is set internally.
+ * @returns The API response from the request helper.
  */
 export const deleteRequest = async (
   options: Omit<APIRequestOptions, "method">

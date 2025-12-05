@@ -31,7 +31,6 @@ export const createIssue = async (payload: Issue) => {
  * @param issueId The unique ID of the issue to retrieve.
  * @returns The issue data including fields, metadata, and details.
  */
-
 export const getIssueById = async (issueId: string) => {
   try {
     const res = await getRequest({

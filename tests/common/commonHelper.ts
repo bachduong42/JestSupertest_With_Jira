@@ -1,5 +1,6 @@
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
+import { globalConfig } from "../config/loadEnv";
 /**
  * Validate if the actual data matches the expected JSON schema.
  * @param expectedSchema - The JSON schema to validate against.
