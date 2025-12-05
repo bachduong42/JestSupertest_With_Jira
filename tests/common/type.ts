@@ -16,7 +16,7 @@ export interface Issue {
   fields: {
     issuetype: { id: string };
     project: { id: string };
-    summary: string;
+    summary?: string;
     duedate?: string;
     description?: {
       type: "doc";

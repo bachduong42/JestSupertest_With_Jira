@@ -1,14 +1,12 @@
 import type { Response } from "supertest";
-import { STATUS_CODES } from "../../common/constants";
+import { ERROR_MESSAGES, STATUS_CODES } from "../../common/constants";
 import { generatePayLoadIssue } from "../../data/issue/payload";
 import { issueSchema } from "../../data/issue/schema";
 import { deleteIssueById, getIssueById } from "../../common/requestHelper";
-import { isSchemaCorrect } from "../../common/commonHelper";
-import { apiRequest } from "../../request/apiRequest";
-import { HttpMethods } from "../../common/enums";
+import { postRequest } from "../../request/apiRequest";
+import { getToken, isSchemaCorrect } from "../../common/commonHelper";
 import { globalConfig } from "../../config/loadEnv";
 import faker from "faker";
-
 describe("POST - v3/api/issue - Create an issue", () => {
   let createdIssue: Response;
   let fetchedIssue: Response;
@@ -26,17 +24,10 @@ describe("POST - v3/api/issue - Create an issue", () => {
     it("CI-001: Verify that user can create a new issue with valid required fields", async () => {
       const payload = generatePayLoadIssue();
       // Send request to create a new issue
-      createdIssue = await apiRequest({
+      createdIssue = await postRequest({
         endpoint: ENDPOINT_CREATE_ISSUE,
-        method: HttpMethods.POST,
         payload: payload,
-        auth: {
-          username: globalConfig.credentials.username,
-          password: globalConfig.credentials.token,
-        },
-        headers: {
-          "Content-Type": "application/json",
-        },
+        auth: getToken(),
       });
 
       // Validate status code
@@ -71,17 +62,10 @@ describe("POST - v3/api/issue - Create an issue", () => {
         dueDate: faker.date.future().toISOString().slice(0, 10),
       });
       //  Send request to create a new issue
-      createdIssue = await apiRequest({
+      createdIssue = await postRequest({
         endpoint: ENDPOINT_CREATE_ISSUE,
-        method: HttpMethods.POST,
         payload: payload,
-        auth: {
-          username: globalConfig.credentials.username,
-          password: globalConfig.credentials.token,
-        },
-        headers: {
-          "Content-Type": "application/json",
-        },
+        auth: getToken(),
       });
 
       // Validate status code
@@ -112,6 +96,68 @@ describe("POST - v3/api/issue - Create an issue", () => {
         expectedFields.description?.content[0]
       );
       expect(fetchedIssue.body.fields.duedate).toBe(expectedFields.duedate);
+    });
+  });
+
+  describe("Negative test cases - POST - v3/api/issue - Create an issue", () => {
+    it("CI-003: Verify that user cannot create a new issue when the Summary field is missing", async () => {
+      const payload = generatePayLoadIssue({ summary: "missing" });
+      // Send request to create a new issue
+      createdIssue = await postRequest({
+        endpoint: ENDPOINT_CREATE_ISSUE,
+        payload: payload,
+        auth: getToken(),
+      });
+
+      // Validate status code
+      expect(createdIssue.statusCode).toBe(STATUS_CODES.BAD_REQUEST);
+
+      // Check error message
+      expect(createdIssue.body).toHaveProperty("errors");
+      expect(createdIssue.body.errors).toHaveProperty("summary");
+      expect(createdIssue.body.errors.summary).toEqual(
+        "You must specify a summary of the issue."
+      );
+    });
+
+    it("CI-004: Verify that user cannot create a new issue when entering an invalid Due date", async () => {
+      const payload = generatePayLoadIssue({
+        dueDate: "duedate is a string",
+      });
+      //  Send request to create a new issue
+      createdIssue = await postRequest({
+        endpoint: ENDPOINT_CREATE_ISSUE,
+        payload: payload,
+        auth: getToken(),
+      });
+
+      // Validate status code
+      expect(createdIssue.statusCode).toBe(STATUS_CODES.BAD_REQUEST);
+
+      // Check error message
+      expect(createdIssue.body).toHaveProperty("errors");
+      expect(createdIssue.body.errors).toHaveProperty("duedate");
+      expect(createdIssue.body.errors.duedate).toEqual(
+        'The duedate must be of the format "yyyy-MM-dd"'
+      );
+    });
+
+    it("CI-005: Verify that user cannot create a new issue without authentication", async () => {
+      const payload = generatePayLoadIssue();
+      //  Send request to create a new issue without authentication
+      createdIssue = await postRequest({
+        endpoint: ENDPOINT_CREATE_ISSUE,
+        payload: payload,
+      });
+
+      // Validate status code
+      expect(createdIssue.statusCode).toBe(STATUS_CODES.UNAUTHORIZED);
+
+      // Check error message
+      expect(createdIssue.body).toHaveProperty("errorMessages");
+      expect(createdIssue.body.errorMessages).toContain(
+        ERROR_MESSAGES.NO_PERMISSION_CREATE_ISSUE
+      );
     });
   });
 });

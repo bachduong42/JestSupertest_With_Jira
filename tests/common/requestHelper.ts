@@ -1,6 +1,5 @@
 import { globalConfig } from "../config/loadEnv";
-import { apiRequest } from "../request/apiRequest";
-import { HttpMethods } from "./enums";
+import { deleteRequest, getRequest, postRequest } from "../request/apiRequest";
 import { Issue } from "./type";
 
 /**
@@ -10,9 +9,8 @@ import { Issue } from "./type";
  */
 export const createIssue = async (payload: Issue) => {
   try {
-    return await apiRequest({
+    return await postRequest({
       endpoint: "/rest/api/3/issue",
-      method: HttpMethods.POST,
       payload,
       auth: {
         username: globalConfig.credentials.username,
@@ -33,12 +31,10 @@ export const createIssue = async (payload: Issue) => {
  * @param issueId The unique ID of the issue to retrieve.
  * @returns The issue data including fields, metadata, and details.
  */
-
 export const getIssueById = async (issueId: string) => {
   try {
-    const res = await apiRequest({
+    const res = await getRequest({
       endpoint: `/rest/api/3/issue/${issueId}`,
-      method: HttpMethods.GET,
       auth: {
         username: globalConfig.credentials.username,
         password: globalConfig.credentials.token,
@@ -58,9 +54,8 @@ export const getIssueById = async (issueId: string) => {
  */
 export const deleteIssueById = async (issueId: string) => {
   try {
-    return await apiRequest({
+    return await deleteRequest({
       endpoint: `/rest/api/3/issue/${issueId}`,
-      method: HttpMethods.DELETE,
       auth: {
         username: globalConfig.credentials.username,
         password: globalConfig.credentials.token,
