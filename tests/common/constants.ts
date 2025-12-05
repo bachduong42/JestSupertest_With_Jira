@@ -9,3 +9,8 @@ export const STATUS_CODES = {
   REQUEST_ENTITY_TOO_LARGE: 413,
   INTERNAL_SERVER_ERROR: 500,
 };
+
+export const ERROR_MESSAGES = {
+  NO_PERMISSION_CREATE_ISSUE:
+    "You do not have permission to create issues in this project.",
+};
