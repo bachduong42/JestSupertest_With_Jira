@@ -38,7 +38,7 @@ export function getBasicAuthHeader(): string {
   return `Basic ${encoded}`;
 }
 
-export function generateAccountId(type: "randomAccountId" | "missing") {
+export function generateAccountId(type: "randomAccountId" | "empty") {
   if (type === "randomAccountId") {
     return faker.datatype.uuid();
   } else {

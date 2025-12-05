@@ -111,8 +111,8 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
       );
     });
 
-    it("AI-004: Verify that user cannot update the assignee when accountId is missing", async () => {
-      const invalidAccountUser = generateAccountId("missing");
+    it("AI-004: Verify that user cannot update the assignee when accountId is empty", async () => {
+      const invalidAccountUser = generateAccountId("empty");
 
       //Send API request to assign the issue with invalid account user
       const response = await putRequest({
