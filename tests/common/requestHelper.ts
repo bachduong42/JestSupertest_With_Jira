@@ -1,6 +1,11 @@
 import { globalConfig } from "../config/loadEnv";
-import { apiRequest } from "../request/apiRequest";
-import { HttpMethods } from "./enums";
+import {
+  deleteRequest,
+  getRequest,
+  postRequest,
+  putRequest,
+} from "../request/apiRequest";
+import { getBasicAuthHeader } from "./commonHelper";
 import { Issue } from "./type";
 
 /**
@@ -10,14 +15,10 @@ import { Issue } from "./type";
  */
 export const createIssue = async (payload: Issue) => {
   try {
-    return await apiRequest({
+    return await postRequest({
       endpoint: "/rest/api/3/issue",
-      method: HttpMethods.POST,
       payload,
-      auth: {
-        username: globalConfig.credentials.username,
-        password: globalConfig.credentials.token,
-      },
+      auth: getBasicAuthHeader(),
       headers: {
         "Content-Type": "application/json",
       },
@@ -33,16 +34,11 @@ export const createIssue = async (payload: Issue) => {
  * @param issueId The unique ID of the issue to retrieve.
  * @returns The issue data including fields, metadata, and details.
  */
-
 export const getIssueById = async (issueId: string) => {
   try {
-    const res = await apiRequest({
+    const res = await getRequest({
       endpoint: `/rest/api/3/issue/${issueId}`,
-      method: HttpMethods.GET,
-      auth: {
-        username: globalConfig.credentials.username,
-        password: globalConfig.credentials.token,
-      },
+      auth: getBasicAuthHeader(),
     });
     return res;
   } catch (error) {
@@ -58,13 +54,9 @@ export const getIssueById = async (issueId: string) => {
  */
 export const deleteIssueById = async (issueId: string) => {
   try {
-    return await apiRequest({
+    return await deleteRequest({
       endpoint: `/rest/api/3/issue/${issueId}`,
-      method: HttpMethods.DELETE,
-      auth: {
-        username: globalConfig.credentials.username,
-        password: globalConfig.credentials.token,
-      },
+      auth: getBasicAuthHeader(),
     });
   } catch (error) {
     console.error("Failed to delete issue", error);
@@ -81,16 +73,12 @@ export const deleteIssueById = async (issueId: string) => {
  */
 export const assignIssue = async (issueId: string, accountId: string) => {
   try {
-    return await apiRequest({
+    return await putRequest({
       endpoint: `/rest/api/3/issue/${issueId}/assignee`,
-      method: HttpMethods.PUT,
       payload: {
         accountId: accountId,
       },
-      auth: {
-        username: globalConfig.credentials.username,
-        password: globalConfig.credentials.token,
-      },
+      auth: getBasicAuthHeader(),
       headers: {
         "Content-Type": "application/json",
       },

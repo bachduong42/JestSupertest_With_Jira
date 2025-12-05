@@ -6,17 +6,14 @@ export interface APIRequestOptions {
   payload?: Issue | any;
   params?: Record<string, string>;
   headers?: Record<string, string>;
-  auth?: {
-    username: string;
-    password: string;
-  };
+  auth?: string;
 }
 
 export interface Issue {
   fields: {
     issuetype: { id: string };
     project: { id: string };
-    summary: string;
+    summary?: string;
     duedate?: string;
     description?: {
       type: "doc";

@@ -1,6 +1,7 @@
 import supertest from "supertest";
 import type { APIRequestOptions } from "../common/type";
 import { globalConfig } from "../config/loadEnv";
+import { HttpMethods } from "../common/enums";
 
 /**
  * Reusable function to perform API requests using Supertest.
@@ -20,14 +21,69 @@ export const apiRequest = async ({
   auth,
 }: APIRequestOptions) => {
   let req = supertest(globalConfig.baseUrl)[method](endpoint);
+  const customHeaders: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(headers || {}),
+  };
+
   if (auth) {
-    req = req.auth(auth.username, auth.password);
+    customHeaders["Authorization"] = auth;
   }
-  if (headers && Object.keys(headers).length > 0) {
-    req = req.set(headers);
-  }
+
+  req = req.set(customHeaders);
   if (payload) req = req.send(payload);
   if (params) req = req.query(params);
 
   return req;
+};
+
+/**
+ * Make a POST request using shared API request helper.
+ * @param options - The request options excluding the HTTP method.
+ * Includes URL, headers, data, and query parameters.
+ * The `method` field is intentionally omitted because it is set internally.
+ * @returns The API response from the request helper.
+ */
+export const postRequest = async (
+  options: Omit<APIRequestOptions, "method">
+) => {
+  return apiRequest({ ...options, method: HttpMethods.POST });
+};
+
+/**
+ * Make a GET request using shared API request helper.
+ * @param options - The request options excluding the HTTP method and payload.
+ * Includes URL, headers, and query parameters.
+ * @returns The API response from the request helper.
+ */
+export const getRequest = async (
+  options: Omit<APIRequestOptions, "method" | "payload">
+) => {
+  return apiRequest({ ...options, method: HttpMethods.GET });
+};
+
+/**
+ * Make a PUT request using shared API request helper.
+ * @param options - The request options excluding the HTTP method.
+ * Includes URL, headers, and payload for updating resources.
+ * The `method` field is intentionally omitted because it is set internally.
+ * @returns The API response from the request helper.
+ */
+export const putRequest = async (
+  options: Omit<APIRequestOptions, "method">
+) => {
+  return apiRequest({ ...options, method: HttpMethods.PUT });
+};
+
+/**
+ * Make a DELETE request using shared API request helper.
+ * @param options - The request options excluding the HTTP method.
+ * Includes URL, headers, and optionally query parameters.
+ * The `method` field is intentionally omitted because it is set internally.
+ * @returns The API response from the request helper.
+ */
+export const deleteRequest = async (
+  options: Omit<APIRequestOptions, "method">
+) => {
+  return apiRequest({ ...options, method: HttpMethods.DELETE });
 };

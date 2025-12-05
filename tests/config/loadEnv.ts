@@ -3,11 +3,9 @@ import path from "path";
 import { Environments } from "../common/enums";
 
 // Set the environment to EPIC (can also be BUG)
-const ENV = Environments.EPIC;
+const ENV = process.env.TEST_ENV || Environments.EPIC;
 dotenv.config({ path: path.resolve(__dirname, "../../", `.env.${ENV}`) });
 
-// Load common environment variables from .env (BASE_URL, USER_EMAIL, TOKEN)
-dotenv.config({ path: path.resolve(__dirname, "../../", ".env") });
 export const globalConfig = {
   baseUrl: process.env.BASE_URL as string,
   project: {

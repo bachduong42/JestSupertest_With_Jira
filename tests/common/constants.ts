@@ -9,3 +9,18 @@ export const STATUS_CODES = {
   REQUEST_ENTITY_TOO_LARGE: 413,
   INTERNAL_SERVER_ERROR: 500,
 };
+
+export const ERROR_MESSAGES = {
+  NO_PERMISSION_CREATE_ISSUE:
+    "You do not have permission to create issues in this project.",
+  NO_PERMISSION_GET_ISSUE:
+    "Issue does not exist or you do not have permission to see it.",
+  NO_PERMISSION_ASSIGN_ISSUE:
+    "Specified user does not exist or you do not have required permissions",
+  MISSING_SUMMARY: "You must specify a summary of the issue.",
+  INVALID_FORMAT_DUEDATE: 'The duedate must be of the format "yyyy-MM-dd"',
+  ACCOUNT_ID_ONLY_IN_GDPR_MODE:
+    "'accountId' must be the only user identifying query parameter in GDPR strict mode.",
+};
+
+export const INVALID_ISSUE_ID = "invalid-id";

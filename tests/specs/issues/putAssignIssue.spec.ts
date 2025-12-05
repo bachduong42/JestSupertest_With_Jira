@@ -7,43 +7,42 @@ import {
 } from "../../common/requestHelper";
 import { Issue } from "../../common/type";
 import { generatePayLoadIssue } from "../../data/issue/payload";
-import { apiRequest } from "../../request/apiRequest";
+import { putRequest } from "../../request/apiRequest";
 import { globalConfig } from "../../config/loadEnv";
-import { HttpMethods } from "../../common/enums";
-import { STATUS_CODES } from "../../common/constants";
-import { generateAccountId } from "../../common/commonHelper";
+import { ERROR_MESSAGES, STATUS_CODES } from "../../common/constants";
+import {
+  generateAccountId,
+  getBasicAuthHeader,
+} from "../../common/commonHelper";
 import faker from "faker";
 
 describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
   let createdIssue: Response;
   let fetchedIssue: Response;
   let payload: Issue;
+  let issueId: string;
   const ENDPOINT_ASSIGN_ISSUE = "/rest/api/3/issue";
+  const authToken = getBasicAuthHeader();
+
   beforeAll(async () => {
     payload = generatePayLoadIssue();
     createdIssue = await createIssue(payload);
+    issueId = createdIssue.body.id;
   });
 
   afterAll(async () => {
-    await deleteIssueById(createdIssue.body.id);
+    await deleteIssueById(issueId);
   });
 
-  describe("Positive test cases - PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
+  describe("Positive test cases - Assign issue", () => {
     it("AI-001: Verify that user can update the assignee of an issue with a valid user ID", async () => {
       // Send assign issue request
-      const response = await apiRequest({
-        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${createdIssue.body.id}/assignee`,
-        method: HttpMethods.PUT,
+      const response = await putRequest({
+        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${issueId}/assignee`,
         payload: {
           accountId: globalConfig.accountId,
         },
-        auth: {
-          username: globalConfig.credentials.username,
-          password: globalConfig.credentials.token,
-        },
-        headers: {
-          "Content-Type": "application/json",
-        },
+        auth: authToken,
       });
 
       // Validate status code
@@ -51,12 +50,11 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
       expect(response.body).toEqual("");
 
       // Retrieve issue and verify data
-      fetchedIssue = await getIssueById(createdIssue.body.id);
+      fetchedIssue = await getIssueById(issueId);
 
-      expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
+      expect(fetchedIssue.body.id).toBe(issueId);
       expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
-
       expect(fetchedIssue.body.fields.assignee.accountId).toEqual(
         globalConfig.accountId
       );
@@ -64,22 +62,15 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
 
     it("AI-002: Verify that user can unassign an issue successfully", async () => {
       //  Pre-condition: Assign the issue to a user
-      await assignIssue(createdIssue.body.id, globalConfig.accountId);
+      await assignIssue(issueId, globalConfig.accountId);
 
       // Send API request to unassign the issue
-      const response = await apiRequest({
-        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${createdIssue.body.id}/assignee`,
-        method: HttpMethods.PUT,
+      const response = await putRequest({
+        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${issueId}/assignee`,
         payload: {
           accountId: null,
         },
-        auth: {
-          username: globalConfig.credentials.username,
-          password: globalConfig.credentials.token,
-        },
-        headers: {
-          "Content-Type": "application/json",
-        },
+        auth: authToken,
       });
 
       // Validate status code
@@ -87,34 +78,26 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
       expect(response.body).toEqual("");
 
       // Retrieve the issue and verify it is unassigned
-      fetchedIssue = await getIssueById(createdIssue.body.id);
+      fetchedIssue = await getIssueById(issueId);
 
-      expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
+      expect(fetchedIssue.body.id).toBe(issueId);
       expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
-
       expect(fetchedIssue.body.fields.assignee).toBeNull();
     });
   });
 
-  describe("Negative test cases - PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
+  describe("Negative test cases - Assign issue", () => {
     it("AI-003: Verify that user cannot update the assignee when the user is not found", async () => {
       const invalidAccountUser = generateAccountId("invalid");
 
       //Send API request to assign the issue with invalid account user
-      const response = await apiRequest({
-        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${createdIssue.body.id}/assignee`,
-        method: HttpMethods.PUT,
+      const response = await putRequest({
+        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${issueId}/assignee`,
         payload: {
           accountId: invalidAccountUser,
         },
-        auth: {
-          username: globalConfig.credentials.username,
-          password: globalConfig.credentials.token,
-        },
-        headers: {
-          "Content-Type": "application/json",
-        },
+        auth: authToken,
       });
 
       // Validate status code
@@ -122,8 +105,9 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
 
       // Check error message
       expect(response.body).toHaveProperty("errorMessages");
-      expect(response.body.errorMessages[0]).toEqual(
-        "Specified user does not exist or you do not have required permissions"
+      expect(response.body.errorMessages.length).toEqual(1);
+      expect(response.body.errorMessages[0]).toBe(
+        ERROR_MESSAGES.NO_PERMISSION_ASSIGN_ISSUE
       );
     });
 
@@ -131,19 +115,12 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
       const invalidAccountUser = generateAccountId("missing");
 
       //Send API request to assign the issue with invalid account user
-      const response = await apiRequest({
-        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${createdIssue.body.id}/assignee`,
-        method: HttpMethods.PUT,
+      const response = await putRequest({
+        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${issueId}/assignee`,
         payload: {
           accountId: invalidAccountUser,
         },
-        auth: {
-          username: globalConfig.credentials.username,
-          password: globalConfig.credentials.token,
-        },
-        headers: {
-          "Content-Type": "application/json",
-        },
+        auth: authToken,
       });
 
       // Validate status code
@@ -151,25 +128,19 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
 
       // Check error message
       expect(response.body).toHaveProperty("errorMessages");
+      expect(response.body.errorMessages.length).toEqual(1);
       expect(response.body.errorMessages[0]).toEqual(
-        "Specified user does not exist or you do not have required permissions"
+        ERROR_MESSAGES.NO_PERMISSION_ASSIGN_ISSUE
       );
     });
 
     it("AI-005: Verify that updating the assignee fails when using a field other than accountId", async () => {
-      const response = await apiRequest({
-        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${createdIssue.body.id}/assignee`,
-        method: HttpMethods.PUT,
+      const response = await putRequest({
+        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${issueId}/assignee`,
         payload: {
           name: faker.name.firstName(),
         },
-        auth: {
-          username: globalConfig.credentials.username,
-          password: globalConfig.credentials.token,
-        },
-        headers: {
-          "Content-Type": "application/json",
-        },
+        auth: authToken,
       });
 
       // Validate status code
@@ -177,20 +148,17 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
 
       // Check error message
       expect(response.body).toHaveProperty("errorMessages");
+      expect(response.body.errorMessages.length).toEqual(1);
       expect(response.body.errorMessages[0]).toEqual(
-        "'accountId' must be the only user identifying query parameter in GDPR strict mode."
+        ERROR_MESSAGES.ACCOUNT_ID_ONLY_IN_GDPR_MODE
       );
     });
 
     it("AI-006: Verify that user cannot update the assignee without authentication", async () => {
-      const response = await apiRequest({
+      const response = await putRequest({
         endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${createdIssue.body.id}/assignee`,
-        method: HttpMethods.PUT,
         payload: {
           accountId: globalConfig.accountId,
-        },
-        headers: {
-          "Content-Type": "application/json",
         },
       });
 
@@ -199,8 +167,9 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
 
       // Check error message
       expect(response.body).toHaveProperty("errorMessages");
-      expect(response.body.errorMessages[0]).toEqual(
-        "Issue does not exist or you do not have permission to see it."
+      expect(response.body.errorMessages.length).toEqual(1);
+      expect(response.body.errorMessages[0]).toBe(
+        ERROR_MESSAGES.NO_PERMISSION_GET_ISSUE
       );
     });
   });
