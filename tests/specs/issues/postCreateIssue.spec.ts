@@ -155,7 +155,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
 
       // Check error message
       expect(createdIssue.body).toHaveProperty("errorMessages");
-      expect(fetchedIssue.body.errorMessages.length).toEqual(1);
+      expect(createdIssue.body.errorMessages.length).toEqual(1);
       expect(createdIssue.body.errorMessages[0]).toBe(
         ERROR_MESSAGES.NO_PERMISSION_CREATE_ISSUE
       );

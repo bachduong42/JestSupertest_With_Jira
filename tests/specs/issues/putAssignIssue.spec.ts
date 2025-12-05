@@ -89,7 +89,7 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
 
   describe("Negative test cases - Assign issue", () => {
     it("AI-003: Verify that user cannot update the assignee when the user is not found", async () => {
-      const invalidAccountUser = generateAccountId("invalid");
+      const invalidAccountUser = generateAccountId("randomAccountId");
 
       //Send API request to assign the issue with invalid account user
       const response = await putRequest({
