@@ -4,8 +4,7 @@ import { generatePayLoadIssue } from "../../data/issue/payload";
 import { issueSchema } from "../../data/issue/schema";
 import { deleteIssueById, getIssueById } from "../../common/requestHelper";
 import { postRequest } from "../../request/apiRequest";
-import { getToken, isSchemaCorrect } from "../../common/commonHelper";
-import { globalConfig } from "../../config/loadEnv";
+import { getBasicAuthHeader, isSchemaCorrect } from "../../common/commonHelper";
 import faker from "faker";
 describe("POST - v3/api/issue - Create an issue", () => {
   let createdIssue: Response;
@@ -27,7 +26,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
       createdIssue = await postRequest({
         endpoint: ENDPOINT_CREATE_ISSUE,
         payload: payload,
-        auth: getToken(),
+        auth: getBasicAuthHeader(),
       });
 
       // Validate status code
@@ -65,7 +64,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
       createdIssue = await postRequest({
         endpoint: ENDPOINT_CREATE_ISSUE,
         payload: payload,
-        auth: getToken(),
+        auth: getBasicAuthHeader(),
       });
 
       // Validate status code
@@ -106,7 +105,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
       createdIssue = await postRequest({
         endpoint: ENDPOINT_CREATE_ISSUE,
         payload: payload,
-        auth: getToken(),
+        auth: getBasicAuthHeader(),
       });
 
       // Validate status code
@@ -128,7 +127,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
       createdIssue = await postRequest({
         endpoint: ENDPOINT_CREATE_ISSUE,
         payload: payload,
-        auth: getToken(),
+        auth: getBasicAuthHeader(),
       });
 
       // Validate status code

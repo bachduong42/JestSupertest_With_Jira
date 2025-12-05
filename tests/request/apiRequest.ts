@@ -21,13 +21,15 @@ export const apiRequest = async ({
   auth,
 }: APIRequestOptions) => {
   let req = supertest(globalConfig.baseUrl)[method](endpoint);
-  if (auth) {
-    req = req.auth(auth.username, auth.password);
-  }
-  const customHeaders = {
+  const customHeaders: Record<string, string> = {
     "Content-Type": "application/json",
     ...(headers || {}),
   };
+
+  if (auth) {
+    customHeaders["Authorization"] = auth;
+  }
+
   req = req.set(customHeaders);
   if (payload) req = req.send(payload);
   if (params) req = req.query(params);

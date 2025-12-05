@@ -8,7 +8,10 @@ import { globalConfig } from "../config/loadEnv";
  * @param actualData - The data object to be validated.
  * @returns `true` if data matches the schema, otherwise `false`.
  */
-export function isSchemaCorrect(expectedSchema: object, actualData: object) {
+export function isSchemaCorrect(
+  expectedSchema: object,
+  actualData: object
+): boolean {
   const ajv = new Ajv({ allErrors: true, strict: false });
   addFormats(ajv);
   const validate = ajv.compile(expectedSchema);
@@ -16,22 +19,21 @@ export function isSchemaCorrect(expectedSchema: object, actualData: object) {
 }
 /**
  * Generate a random issue ID for testing purposes.
- * @param type - "valid" to generate a numeric ID, "invalid" to generate an invalid alphanumeric ID with special characters.
- * @returns A number if type is "valid", otherwise a string containing letters, numbers, and special characters.
+ * @returns A random issue ID
  */
-export function generateIssueID() {
+export function generateIssueID(): number {
   return faker.datatype.number({ min: 1000, max: 9999 });
 }
 
 /**
- * Get authentication credentials for API requests.
- * @returns an object containing:
- * - username: API username from global configuration
- * - password: API token from global configuration
+ * Generate Basic Auth header from username and API token.
+ * @param username - Jira username/email
+ * @param token - Jira API token
+ * @returns Authorization header value
  */
-export function getToken() {
-  return {
-    username: globalConfig.credentials.username,
-    password: globalConfig.credentials.token,
-  };
+export function getBasicAuthHeader(): string {
+  const encoded = Buffer.from(
+    `${globalConfig.credentials.username}:${globalConfig.credentials.token}`
+  ).toString("base64");
+  return `Basic ${encoded}`;
 }

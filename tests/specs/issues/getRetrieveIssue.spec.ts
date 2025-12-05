@@ -9,7 +9,7 @@ import {
 } from "../../common/constants";
 import {
   generateIssueID,
-  getToken,
+  getBasicAuthHeader,
   isSchemaCorrect,
 } from "../../common/commonHelper";
 import { issueGetSchema, issueGetSummarySchema } from "../../data/issue/schema";
@@ -18,25 +18,27 @@ import { Issue } from "../../common/type";
 describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
   let createdIssue: Response;
   let payload: Issue;
+  let issueId: string;
   const ENDPOINT_GET_ISSUE = "/rest/api/3/issue";
 
   // Create issue for testing
   beforeAll(async () => {
     payload = generatePayLoadIssue();
     createdIssue = await createIssue(payload);
+    issueId = createdIssue.body.id;
   });
 
   // Clean up created issue
   afterAll(async () => {
-    await deleteIssueById(createdIssue.body.id);
+    await deleteIssueById(issueId);
   });
 
   describe("Positive test cases", () => {
     it("GI-001: Verify that user can retrieve an issue successfully with a valid issueId", async () => {
       // Send a request get issue
       const fetchedIssue = await getRequest({
-        endpoint: `${ENDPOINT_GET_ISSUE}/${createdIssue.body.id}`,
-        auth: getToken(),
+        endpoint: `${ENDPOINT_GET_ISSUE}/${issueId}`,
+        auth: getBasicAuthHeader(),
       });
 
       // Validate status code
@@ -47,7 +49,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       expect(isSchemaValid).toBe(true);
 
       // Validate system fields
-      expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
+      expect(fetchedIssue.body.id).toBe(issueId);
       expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
 
@@ -64,8 +66,8 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
     it("GI-002: Verify that user can retrieve an issue with a valid issueId and selected optional parameters (fields)", async () => {
       // Send a request get issue
       const fetchedIssue = await getRequest({
-        endpoint: `${ENDPOINT_GET_ISSUE}/${createdIssue.body.id}`,
-        auth: getToken(),
+        endpoint: `${ENDPOINT_GET_ISSUE}/${issueId}`,
+        auth: getBasicAuthHeader(),
         params: {
           fields: "summary",
         },
@@ -82,7 +84,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       expect(isSchemaValid).toBe(true);
 
       // Validate system fields
-      expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
+      expect(fetchedIssue.body.id).toBe(issueId);
       expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
 
@@ -97,7 +99,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       // Send a request get issue with random issue id
       const fetchedIssue = await getRequest({
         endpoint: `${ENDPOINT_GET_ISSUE}/${randomIssueID}`,
-        auth: getToken(),
+        auth: getBasicAuthHeader(),
       });
 
       // Validate status code
@@ -116,7 +118,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       // Send a request get issue with invalid issue id format
       const fetchedIssue = await getRequest({
         endpoint: `${ENDPOINT_GET_ISSUE}/${invalidIssueId}`,
-        auth: getToken(),
+        auth: getBasicAuthHeader(),
       });
 
       // Validate status code
@@ -133,7 +135,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
     it("GI-005: Verify that user cannot retrieve an issue without authentication", async () => {
       // Send a request get issue without authentication
       const fetchedIssue = await getRequest({
-        endpoint: `${ENDPOINT_GET_ISSUE}/${createdIssue.body.id}`,
+        endpoint: `${ENDPOINT_GET_ISSUE}/${issueId}`,
       });
 
       // Validate status code
