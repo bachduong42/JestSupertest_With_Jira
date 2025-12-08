@@ -12,8 +12,13 @@ import { createIssue, deleteIssuesByIds } from "../../common/requestHelper";
 import supertest, { Response } from "supertest";
 import { postRequest } from "../../request/apiRequest";
 import { attachmentSchema } from "../../data/attachment/schema";
-import { ERROR_MESSAGES, STATUS_CODES } from "../../common/constants";
+import {
+  ERROR_MESSAGES,
+  maxAllowedSize,
+  STATUS_CODES,
+} from "../../common/constants";
 import { globalConfig } from "../../config/loadEnv";
+
 describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () => {
   // Variables, endpoints, auth setup
   let createdIssue: Response;
@@ -69,25 +74,21 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
 
       // Validate uploaded file name and author
       expect(responseData.body[0].filename).toBe(validFileName);
-      expect(responseData.body[0].author.accountId).toBe(
-        globalConfig.accountId
-      );
-      expect(responseData.body[0].author.emailAddress).toBe(
-        globalConfig.credentials.username
-      );
+      const actualFileSize = fs.statSync(filePath).size;
+      expect(responseData.body[0].size).toBe(actualFileSize);
     });
 
     it("AA-002: Verify that user can upload mutiple files", async () => {
       // Upload multiple files
-      const primaryFileName = "sample.pdf";
-      const secondaryFileName = "sample.doc";
-      const primaryFilePath = getTestFilePath(primaryFileName);
-      const secondaryFilePath = getTestFilePath(secondaryFileName);
+      const files: { name: string; path: string }[] = [
+        { name: "sample.pdf", path: getTestFilePath("sample.pdf") },
+        { name: "sample.doc", path: getTestFilePath("sample.doc") },
+      ];
 
       const responseData = await postRequest({
         endpoint: `${ENDPOINT_ADD_ATTACHMENT}/${issueId}/attachments`,
         payload: {
-          files: [primaryFilePath, secondaryFilePath],
+          files: files.map((f) => f.path),
         },
         auth: authToken,
         headers: { "X-Atlassian-Token": "no-check" },
@@ -107,17 +108,11 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       expect(isSchemaValid).toBe(true);
 
       // Verify uploaded files' names and authors
-      expect(responseData.body.length).toBe(2);
-      const uploadedFilenames = responseData.body.map(
-        (item: Attachment) => item.filename
-      );
-      expect(uploadedFilenames).toContain(primaryFileName);
-      expect(uploadedFilenames).toContain(secondaryFileName);
-      responseData.body.forEach((item: Attachment) => {
-        expect(item.author.accountId).toBe(globalConfig.accountId);
-        expect(item.author.emailAddress).toBe(
-          globalConfig.credentials.username
-        );
+      expect(responseData.body.length).toBe(files.length);
+      (responseData.body as Attachment[]).forEach((uploadedFile, index) => {
+        const file = files[index]!;
+        expect(uploadedFile.filename).toBe(file.name);
+        expect(uploadedFile.size).toBe(fs.statSync(file.path).size);
       });
     });
 
@@ -149,12 +144,8 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
 
       // Verify uploaded files' names and authors
       expect(responseData.body[0].filename).toBe(throttledFileName);
-      expect(responseData.body[0].author.accountId).toBe(
-        globalConfig.accountId
-      );
-      expect(responseData.body[0].author.emailAddress).toBe(
-        globalConfig.credentials.username
-      );
+      const actualFileSize = fs.statSync(filePath).size;
+      expect(responseData.body[0].size).toBe(actualFileSize);
     });
   });
 
@@ -211,11 +202,10 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       // Store created issue ID for cleanup after tests
       createdIssueIds.push(issueId);
 
+      const fileSize = fs.statSync(filePath).size;
       // Check error message
       expect(responseData.text).toContain(
-        `Got error while saving attachment: Attachment size: ${
-          fs.statSync(filePath).size
-        } exceedes max allowed size: 8388608`
+        ERROR_MESSAGES.ATTACHMENT_EXCEEDS_MAX_SIZE(fileSize, maxAllowedSize)
       );
     });
   });

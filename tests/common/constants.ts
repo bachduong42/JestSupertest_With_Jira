@@ -21,7 +21,10 @@ export const ERROR_MESSAGES = {
   INVALID_FORMAT_DUEDATE: 'The duedate must be of the format "yyyy-MM-dd"',
   ACCOUNT_ID_ONLY_IN_GDPR_MODE:
     "'accountId' must be the only user identifying query parameter in GDPR strict mode.",
+  ATTACHMENT_EXCEEDS_MAX_SIZE: (fileSize: number, maxSize: number) =>
+    `Got error while saving attachment: Attachment size: ${fileSize} exceedes max allowed size: ${maxSize}`,
 };
 
 export const INVALID_ISSUE_ID = "invalid-id";
 export const EMPTY_VALUE = "";
+export const maxAllowedSize = 8388608;

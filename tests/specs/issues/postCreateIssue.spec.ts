@@ -6,6 +6,7 @@ import { deleteIssuesByIds, getIssueById } from "../../common/requestHelper";
 import { postRequest } from "../../request/apiRequest";
 import { getBasicAuthHeader, isSchemaCorrect } from "../../common/commonHelper";
 import faker from "faker";
+
 describe("POST - v3/api/issue - Create an issue", () => {
   let createdIssue: Response;
   let fetchedIssue: Response;
