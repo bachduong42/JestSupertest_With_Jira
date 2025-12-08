@@ -3,7 +3,7 @@ import type { HttpMethods } from "./enums";
 export interface APIRequestOptions {
   endpoint: string;
   method: HttpMethods;
-  payload?: Issue;
+  payload?: Record<string, any>;
   params?: Record<string, string>;
   headers?: Record<string, string>;
   auth?: string;
