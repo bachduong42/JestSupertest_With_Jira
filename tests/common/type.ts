@@ -31,3 +31,11 @@ export interface Issue {
   };
   update?: Record<string, any>;
 }
+export interface Attachment {
+  filename: string;
+  size: number;
+  author: {
+    accountId: string;
+    emailAddress: string;
+  };
+}

@@ -2,10 +2,11 @@ import type { Response } from "supertest";
 import { ERROR_MESSAGES, STATUS_CODES } from "../../common/constants";
 import { generatePayLoadIssue } from "../../data/issue/payload";
 import { issueSchema } from "../../data/issue/schema";
-import { deleteIssueById, getIssueById } from "../../common/requestHelper";
+import { deleteIssuesByIds, getIssueById } from "../../common/requestHelper";
 import { postRequest } from "../../request/apiRequest";
 import { getBasicAuthHeader, isSchemaCorrect } from "../../common/commonHelper";
 import faker from "faker";
+
 describe("POST - v3/api/issue - Create an issue", () => {
   let createdIssue: Response;
   let fetchedIssue: Response;
@@ -15,9 +16,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
 
   // Cleanup: delete created issues after testing
   afterAll(async () => {
-    for (const id of createdIssueIds) {
-      await deleteIssueById(id);
-    }
+    await deleteIssuesByIds(createdIssueIds);
   });
 
   describe("Positive test cases - POST - v3/api/issue - Create an issue", () => {

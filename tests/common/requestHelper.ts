@@ -63,6 +63,24 @@ export const deleteIssueById = async (issueId: string) => {
     throw error;
   }
 };
+/**
+ * Delete multiple Jira issues by their IDs.
+ * @param issueIds An array of issue IDs to be deleted.
+ * @throws Will throw an error if any delete request fails.
+ */
+export const deleteIssuesByIds = async (issueIds: string[]) => {
+  try {
+    for (const id of issueIds) {
+      await deleteRequest({
+        endpoint: `/rest/api/3/issue/${id}`,
+        auth: getBasicAuthHeader(),
+      });
+    }
+  } catch (error) {
+    console.error("Failed to delete issue(s)", error);
+    throw error;
+  }
+};
 
 /**
  * Assign a Jira issue to a specific user.

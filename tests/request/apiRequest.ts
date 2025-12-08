@@ -21,17 +21,29 @@ export const apiRequest = async ({
   auth,
 }: APIRequestOptions) => {
   let req = supertest(globalConfig.baseUrl)[method](endpoint);
-  const customHeaders: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...(headers || {}),
-  };
 
+  const hasFiles = payload && Array.isArray(payload.files);
+
+  // Set Authorization header if provided
   if (auth) {
-    customHeaders["Authorization"] = auth;
+    req = req.set("Authorization", auth);
+  }
+  // Apply any custom headers before sending the request
+  if (headers) {
+    Object.entries(headers).forEach(([k, v]) => req.set(k, v));
   }
 
-  req = req.set(customHeaders);
-  if (payload) req = req.send(payload);
+  if (!hasFiles) {
+    // Set Content-Type for JSON payloads
+    req = req.set("Content-Type", "application/json");
+    if (payload) req = req.send(payload);
+  } else {
+    // Multipart/form-data request for file uploads
+    payload.files.forEach((filePath: string) => {
+      req = req.attach("file", filePath);
+    });
+  }
+
   if (params) req = req.query(params);
 
   return req;
