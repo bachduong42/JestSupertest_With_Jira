@@ -1,5 +1,5 @@
 import type { HttpMethods } from "./enums";
-
+import fs from "fs";
 export interface APIRequestOptions {
   endpoint: string;
   method: HttpMethods;
@@ -26,7 +26,15 @@ export interface Issue {
         }>;
       }>;
     };
+    accountId?: string;
     [key: string]: any;
   };
   update?: Record<string, any>;
+}
+export interface Attachment {
+  filename: string;
+  author: {
+    accountId: string;
+    emailAddress: string;
+  };
 }

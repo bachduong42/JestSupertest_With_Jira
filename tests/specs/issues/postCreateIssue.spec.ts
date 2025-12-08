@@ -2,7 +2,7 @@ import type { Response } from "supertest";
 import { ERROR_MESSAGES, STATUS_CODES } from "../../common/constants";
 import { generatePayLoadIssue } from "../../data/issue/payload";
 import { issueSchema } from "../../data/issue/schema";
-import { deleteIssueById, getIssueById } from "../../common/requestHelper";
+import { deleteIssuesByIds, getIssueById } from "../../common/requestHelper";
 import { postRequest } from "../../request/apiRequest";
 import { getBasicAuthHeader, isSchemaCorrect } from "../../common/commonHelper";
 import faker from "faker";
@@ -11,12 +11,11 @@ describe("POST - v3/api/issue - Create an issue", () => {
   let fetchedIssue: Response;
   const ENDPOINT_CREATE_ISSUE = "/rest/api/3/issue";
   const createdIssueIds: string[] = [];
+  const authToken = getBasicAuthHeader();
 
   // Cleanup: delete created issues after testing
   afterAll(async () => {
-    for (const id of createdIssueIds) {
-      await deleteIssueById(id);
-    }
+    await deleteIssuesByIds(createdIssueIds);
   });
 
   describe("Positive test cases - POST - v3/api/issue - Create an issue", () => {
@@ -26,7 +25,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
       createdIssue = await postRequest({
         endpoint: ENDPOINT_CREATE_ISSUE,
         payload: payload,
-        auth: getBasicAuthHeader(),
+        auth: authToken,
       });
 
       // Validate status code
@@ -64,7 +63,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
       createdIssue = await postRequest({
         endpoint: ENDPOINT_CREATE_ISSUE,
         payload: payload,
-        auth: getBasicAuthHeader(),
+        auth: authToken,
       });
 
       // Validate status code
@@ -105,7 +104,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
       createdIssue = await postRequest({
         endpoint: ENDPOINT_CREATE_ISSUE,
         payload: payload,
-        auth: getBasicAuthHeader(),
+        auth: authToken,
       });
 
       // Validate status code
@@ -115,7 +114,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
       expect(createdIssue.body).toHaveProperty("errors");
       expect(createdIssue.body.errors).toHaveProperty("summary");
       expect(createdIssue.body.errors.summary).toEqual(
-        "You must specify a summary of the issue."
+        ERROR_MESSAGES.MISSING_SUMMARY
       );
     });
 
@@ -127,7 +126,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
       createdIssue = await postRequest({
         endpoint: ENDPOINT_CREATE_ISSUE,
         payload: payload,
-        auth: getBasicAuthHeader(),
+        auth: authToken,
       });
 
       // Validate status code
@@ -137,7 +136,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
       expect(createdIssue.body).toHaveProperty("errors");
       expect(createdIssue.body.errors).toHaveProperty("duedate");
       expect(createdIssue.body.errors.duedate).toEqual(
-        'The duedate must be of the format "yyyy-MM-dd"'
+        ERROR_MESSAGES.INVALID_FORMAT_DUEDATE
       );
     });
 
@@ -154,7 +153,8 @@ describe("POST - v3/api/issue - Create an issue", () => {
 
       // Check error message
       expect(createdIssue.body).toHaveProperty("errorMessages");
-      expect(createdIssue.body.errorMessages).toContain(
+      expect(createdIssue.body.errorMessages.length).toEqual(1);
+      expect(createdIssue.body.errorMessages[0]).toBe(
         ERROR_MESSAGES.NO_PERMISSION_CREATE_ISSUE
       );
     });

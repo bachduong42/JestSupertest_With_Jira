@@ -5,6 +5,7 @@
     "module": "CommonJS",
     "moduleResolution": "Node",
     "esModuleInterop": true,
+    "typeRoots": ["./tests/common", "./node_modules/@types"],
     // "lib": ["esnext"],
     // and npm install -D @types/node
     "allowSyntheticDefaultImports": true,
@@ -29,6 +30,6 @@
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src", "__tests__", "jest.config.ts", "tests/specs/issues"],
+  "include": ["tests", "jest.config.ts"],
   "exclude": ["node_modules", "dist"]
 }

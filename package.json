@@ -11,8 +11,9 @@
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "test": "jest",
-    "test:coverage": "jest --coverage"
+    "test": "jest --coverage",
+    "test:epic": "cross-env TEST_ENV=EPIC jest --coverage",
+    "test:bug": "cross-env TEST_ENV=BUG jest --coverage"
   },
   "devDependencies": {
     "@types/faker": "^5.5.9",
@@ -20,6 +21,7 @@
     "@types/node": "^24.10.1",
     "@types/supertest": "^6.0.3",
     "ajv": "^8.17.1",
+    "cross-env": "^10.1.0",
     "faker": "^5.5.3",
     "jest": "^30.2.0",
     "supertest": "^7.1.4",
@@ -29,6 +31,7 @@
   },
   "dependencies": {
     "ajv-formats": "^3.0.1",
-    "dotenv-cli": "^11.0.0"
+    "dotenv-cli": "^11.0.0",
+    "stream-throttle": "^0.1.3"
   }
 }
