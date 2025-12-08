@@ -1,0 +1,180 @@
+import { Response } from "supertest";
+import {
+  assignIssue,
+  createIssue,
+  deleteIssueById,
+  getIssueById,
+} from "../../common/requestHelper";
+import { Issue } from "../../common/type";
+import { generatePayLoadIssue } from "../../data/issue/payload";
+import { putRequest } from "../../request/apiRequest";
+import { globalConfig } from "../../config/loadEnv";
+import {
+  EMPTY_VALUE,
+  ERROR_MESSAGES,
+  STATUS_CODES,
+} from "../../common/constants";
+import {
+  generateAccountId,
+  getBasicAuthHeader,
+} from "../../common/commonHelper";
+import faker from "faker";
+
+describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
+  let createdIssue: Response;
+  let fetchedIssue: Response;
+  let payload: Issue;
+  let issueId: string;
+  const ENDPOINT_ASSIGN_ISSUE = "/rest/api/3/issue";
+  const authToken = getBasicAuthHeader();
+
+  beforeAll(async () => {
+    payload = generatePayLoadIssue();
+    createdIssue = await createIssue(payload);
+    issueId = createdIssue.body.id;
+  });
+
+  afterAll(async () => {
+    await deleteIssueById(issueId);
+  });
+
+  describe("Positive test cases - Assign issue", () => {
+    it("AI-001: Verify that user can update the assignee of an issue with a valid user ID", async () => {
+      // Send assign issue request
+      const response = await putRequest({
+        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${issueId}/assignee`,
+        payload: {
+          accountId: globalConfig.accountId,
+        },
+        auth: authToken,
+      });
+
+      // Validate status code
+      expect(response.statusCode).toBe(STATUS_CODES.NO_CONTENT);
+      expect(response.body).toEqual("");
+
+      // Retrieve issue and verify data
+      fetchedIssue = await getIssueById(issueId);
+
+      expect(fetchedIssue.body.id).toBe(issueId);
+      expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
+      expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
+      expect(fetchedIssue.body.fields.assignee.accountId).toEqual(
+        globalConfig.accountId
+      );
+    });
+
+    it("AI-002: Verify that user can unassign an issue successfully", async () => {
+      //  Pre-condition: Assign the issue to a user
+      await assignIssue(issueId, globalConfig.accountId);
+
+      // Send API request to unassign the issue
+      const response = await putRequest({
+        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${issueId}/assignee`,
+        payload: {
+          accountId: null,
+        },
+        auth: authToken,
+      });
+
+      // Validate status code
+      expect(response.statusCode).toBe(STATUS_CODES.NO_CONTENT);
+      expect(response.body).toEqual("");
+
+      // Retrieve the issue and verify it is unassigned
+      fetchedIssue = await getIssueById(issueId);
+
+      expect(fetchedIssue.body.id).toBe(issueId);
+      expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
+      expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
+      expect(fetchedIssue.body.fields.assignee).toBeNull();
+    });
+  });
+
+  describe("Negative test cases - Assign issue", () => {
+    it("AI-003: Verify that user cannot update the assignee when the user is not found", async () => {
+      const invalidAccountUser = generateAccountId();
+
+      //Send API request to assign the issue with invalid account user
+      const response = await putRequest({
+        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${issueId}/assignee`,
+        payload: {
+          accountId: invalidAccountUser,
+        },
+        auth: authToken,
+      });
+
+      // Validate status code
+      expect(response.statusCode).toBe(STATUS_CODES.NOT_FOUND);
+
+      // Check error message
+      expect(response.body).toHaveProperty("errorMessages");
+      expect(response.body.errorMessages.length).toEqual(1);
+      expect(response.body.errorMessages[0]).toBe(
+        ERROR_MESSAGES.NO_PERMISSION_ASSIGN_ISSUE
+      );
+    });
+
+    it("AI-004: Verify that user cannot update the assignee when accountId is empty", async () => {
+      const invalidAccountUser = EMPTY_VALUE;
+
+      //Send API request to assign the issue with invalid account user
+      const response = await putRequest({
+        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${issueId}/assignee`,
+        payload: {
+          accountId: invalidAccountUser,
+        },
+        auth: authToken,
+      });
+
+      // Validate status code
+      expect(response.statusCode).toBe(STATUS_CODES.NOT_FOUND);
+
+      // Check error message
+      expect(response.body).toHaveProperty("errorMessages");
+      expect(response.body.errorMessages.length).toEqual(1);
+      expect(response.body.errorMessages[0]).toEqual(
+        ERROR_MESSAGES.NO_PERMISSION_ASSIGN_ISSUE
+      );
+    });
+
+    it("AI-005: Verify that updating the assignee fails when using a field other than accountId", async () => {
+      const response = await putRequest({
+        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${issueId}/assignee`,
+        payload: {
+          name: faker.name.firstName(),
+        },
+        auth: authToken,
+      });
+
+      // Validate status code
+      expect(response.statusCode).toBe(STATUS_CODES.BAD_REQUEST);
+
+      // Check error message
+      expect(response.body).toHaveProperty("errorMessages");
+      expect(response.body.errorMessages.length).toEqual(1);
+      expect(response.body.errorMessages[0]).toEqual(
+        ERROR_MESSAGES.ACCOUNT_ID_ONLY_IN_GDPR_MODE
+      );
+    });
+
+    it("AI-006: Verify that user cannot update the assignee without authentication", async () => {
+      const response = await putRequest({
+        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${createdIssue.body.id}/assignee`,
+        payload: {
+          accountId: globalConfig.accountId,
+        },
+      });
+
+      // Validate status code
+      expect(response.statusCode).toBe(STATUS_CODES.NOT_FOUND);
+
+      // Check error message
+      expect(response.body).toHaveProperty("errorMessages");
+      expect(response.body.errorMessages.length).toEqual(1);
+      expect(response.body.errorMessages[0]).toBe(
+        ERROR_MESSAGES.NO_PERMISSION_GET_ISSUE
+      );
+    });
+  });
+});

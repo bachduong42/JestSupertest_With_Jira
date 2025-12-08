@@ -37,3 +37,11 @@ export function getBasicAuthHeader(): string {
   ).toString("base64");
   return `Basic ${encoded}`;
 }
+
+/**
+ * Generate a random Jira account ID.
+ * @returns A string representing a unique account ID (UUID format)
+ */
+export function generateAccountId() {
+  return faker.datatype.uuid();
+}

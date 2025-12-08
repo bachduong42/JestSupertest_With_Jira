@@ -42,7 +42,6 @@ export const apiRequest = async ({
  * @param options - The request options excluding the HTTP method.
  * Includes URL, headers, data, and query parameters.
  * The `method` field is intentionally omitted because it is set internally.
- *
  * @returns The API response from the request helper.
  */
 export const postRequest = async (
