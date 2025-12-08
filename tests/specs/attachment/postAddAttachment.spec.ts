@@ -125,6 +125,7 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       // Upload a file using throttled stream to simulate slow network
       const throttledFileName = "sample.pdf";
       const filePath = getTestFilePath(throttledFileName);
+      // Throttled stream to simulate slow network (50 KB/s)
       const throttledStream = getThrottledReadStream(filePath, 50);
 
       const responseData = await request

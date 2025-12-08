@@ -20,11 +20,6 @@ export function isSchemaCorrect(
   const ajv = new Ajv({ allErrors: true, strict: false });
   addFormats(ajv);
   const validate = ajv.compile(expectedSchema);
-  const valid = validate(actualData);
-
-  if (!valid) {
-    console.error("AJV errors:", validate.errors);
-  }
   return validate(actualData);
 }
 /**
