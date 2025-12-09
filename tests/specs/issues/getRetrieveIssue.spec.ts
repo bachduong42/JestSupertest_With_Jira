@@ -8,7 +8,7 @@ import {
   STATUS_CODES,
 } from "../../common/constants";
 import {
-  generateID,
+  generateRandomID,
   getBasicAuthHeader,
   isSchemaCorrect,
 } from "../../common/commonHelper";
@@ -97,7 +97,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
 
   describe("Negative test cases", () => {
     it("GI-003: Verify that user cannot retrieve an issue when the issue does not exist", async () => {
-      const randomIssueID = generateID();
+      const randomIssueID = generateRandomID();
       // Send a request get issue with random issue id
       const fetchedIssue = await getRequest({
         endpoint: `${ENDPOINT_GET_ISSUE}/${randomIssueID}`,

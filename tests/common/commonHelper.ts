@@ -26,7 +26,7 @@ export function isSchemaCorrect(
  * Generate a random issue ID for testing purposes.
  * @returns A random issue ID
  */
-export function generateID(): number {
+export function generateRandomID(): number {
   return faker.datatype.number({ min: 1000, max: 9999 });
 }
 

@@ -8,7 +8,7 @@ import {
   getAttachmentById,
 } from "../../common/requestHelper";
 import {
-  generateID,
+  generateRandomID,
   getBasicAuthHeader,
   getTestFilePath,
 } from "../../common/commonHelper";
@@ -95,7 +95,7 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
   });
   describe("Negative test cases", () => {
     it("DA-003: Verify that user cannot delete a non-existent attachment", async () => {
-      const nonExistentAttachmentId = generateID();
+      const nonExistentAttachmentId = generateRandomID();
       const deleteResponse = await deleteRequest({
         endpoint: `${ENDPOINT_DELETE_ATTACHMENT}/${nonExistentAttachmentId}`,
         auth: authToken,
