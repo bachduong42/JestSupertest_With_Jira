@@ -46,13 +46,13 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
   describe("Positive test cases", () => {
     it("DA-001: Verify that user can delete an attachment ", async () => {
       // Delete attachment
-      const responseData = await deleteRequest({
+      const deleteResponse = await deleteRequest({
         endpoint: `${ENDPOINT_DELETE_ATTACHMENT}/${attachmentId}`,
         auth: authToken,
       });
 
       // Validate status code
-      expect(responseData.statusCode).toBe(STATUS_CODES.NO_CONTENT);
+      expect(deleteResponse.statusCode).toBe(STATUS_CODES.NO_CONTENT);
 
       // Verify attachment is deleted
       const getResponse = await getAttachmentById(attachmentId);
@@ -66,6 +66,7 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
     });
 
     it("DA-002: Verify that user can delete multiple attachment sequentially", async () => {
+      // Upload a second attachment
       const secondAttachment = await addAttachment(
         createdIssue.body.id,
         files[1]?.path!
@@ -73,14 +74,13 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
       const attachmentId2 = secondAttachment.body[0].id;
 
       // Delete multiple attachments
-
       const responseDataList = await deleteMultipleAttachmentByIds(
         ENDPOINT_DELETE_ATTACHMENT,
         authToken,
         [attachmentId, attachmentId2]
       );
 
-      // Validate status code
+      //  Validate all delete operations return 204
       responseDataList.forEach((res) => {
         expect(res.statusCode).toBe(STATUS_CODES.NO_CONTENT);
       });
@@ -95,57 +95,57 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
   });
   describe("Negative test cases", () => {
     it("DA-003: Verify that user cannot delete a non-existent attachment", async () => {
-      const randomAttachmentId = generateID();
-      const responseData = await deleteRequest({
-        endpoint: `${ENDPOINT_DELETE_ATTACHMENT}/${randomAttachmentId}`,
+      const nonExistentAttachmentId = generateID();
+      const deleteResponse = await deleteRequest({
+        endpoint: `${ENDPOINT_DELETE_ATTACHMENT}/${nonExistentAttachmentId}`,
         auth: authToken,
       });
 
       // Validate status code
-      expect(responseData.statusCode).toBe(STATUS_CODES.NOT_FOUND);
+      expect(deleteResponse.statusCode).toBe(STATUS_CODES.NOT_FOUND);
 
       // Check error message
-      expect(responseData.body.errorMessages.length).toBe(1);
-      expect(responseData.body.errorMessages[0]).toEqual(
-        ERROR_MESSAGES.ATTACHMENT_NOT_EXIST(randomAttachmentId.toString())
+      expect(deleteResponse.body.errorMessages.length).toBe(1);
+      expect(deleteResponse.body.errorMessages[0]).toEqual(
+        ERROR_MESSAGES.ATTACHMENT_NOT_EXIST(nonExistentAttachmentId.toString())
       );
     });
 
     it("DA-004: Verify that user cannot delete an attachment without authentication", async () => {
-      const responseData = await deleteRequest({
+      const deleteResponse = await deleteRequest({
         endpoint: `${ENDPOINT_DELETE_ATTACHMENT}/${attachmentId}`,
       });
 
       // Validate status code
-      expect(responseData.statusCode).toBe(STATUS_CODES.FORBIDDEN);
+      expect(deleteResponse.statusCode).toBe(STATUS_CODES.FORBIDDEN);
 
       // Check error message
-      expect(responseData.body.errorMessages.length).toBe(1);
-      expect(responseData.body.errorMessages[0]).toEqual(
+      expect(deleteResponse.body.errorMessages.length).toBe(1);
+      expect(deleteResponse.body.errorMessages[0]).toEqual(
         ERROR_MESSAGES.NO_PERMISSION_DELETE_ATTACHMENT(attachmentId)
       );
     });
 
     it("DA-005: Verify that user cannot delete an attachment that has already been deleted", async () => {
-      // Pre-condition: delete the attachment by id
+      // PRE-DELETE the attachment
       await deleteMultipleAttachmentByIds(
         ENDPOINT_DELETE_ATTACHMENT,
         authToken,
         [attachmentId]
       );
 
-      // Delete attachment
-      const responseData = await deleteRequest({
+      // Attempt to delete again
+      const secondDeleteResponse = await deleteRequest({
         endpoint: `${ENDPOINT_DELETE_ATTACHMENT}/${attachmentId}`,
         auth: authToken,
       });
 
       // Validate status code
-      expect(responseData.statusCode).toBe(STATUS_CODES.NOT_FOUND);
+      expect(secondDeleteResponse.statusCode).toBe(STATUS_CODES.NOT_FOUND);
 
       // Check error message
-      expect(responseData.body.errorMessages.length).toBe(1);
-      expect(responseData.body.errorMessages[0]).toEqual(
+      expect(secondDeleteResponse.body.errorMessages.length).toBe(1);
+      expect(secondDeleteResponse.body.errorMessages[0]).toEqual(
         ERROR_MESSAGES.ATTACHMENT_NOT_EXIST(attachmentId.toString())
       );
     });
