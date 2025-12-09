@@ -1,4 +1,3 @@
-import { globalConfig } from "../config/loadEnv";
 import {
   deleteRequest,
   getRequest,
@@ -19,12 +18,8 @@ export const createIssue = async (payload: Issue) => {
       endpoint: "/rest/api/3/issue",
       payload,
       auth: getBasicAuthHeader(),
-      headers: {
-        "Content-Type": "application/json",
-      },
     });
   } catch (error) {
-    console.error("Failed to create issue:", error);
     throw error;
   }
 };
@@ -42,7 +37,6 @@ export const getIssueById = async (issueId: string) => {
     });
     return res;
   } catch (error) {
-    console.error("Failed to get issue", error);
     throw error;
   }
 };
@@ -59,7 +53,6 @@ export const deleteIssueById = async (issueId: string) => {
       auth: getBasicAuthHeader(),
     });
   } catch (error) {
-    console.error("Failed to delete issue", error);
     throw error;
   }
 };
@@ -77,7 +70,6 @@ export const deleteIssuesByIds = async (issueIds: string[]) => {
       });
     }
   } catch (error) {
-    console.error("Failed to delete issue(s)", error);
     throw error;
   }
 };
@@ -97,12 +89,72 @@ export const assignIssue = async (issueId: string, accountId: string) => {
         accountId: accountId,
       },
       auth: getBasicAuthHeader(),
-      headers: {
-        "Content-Type": "application/json",
-      },
     });
   } catch (error) {
-    console.error("Failed to delete issue", error);
+    throw error;
+  }
+};
+
+/**
+ * Uploads one file attachments to a Jira issue.
+ * @param issueId - The ID or key of the Jira issue to upload attachment to.
+ * @param filePath - The local file path of the attachment to upload.
+ * @returns A promise resolving with the API response containing uploaded file metadata.
+ */
+export const addAttachment = async (issueId: string, filePath: string) => {
+  try {
+    return await postRequest({
+      endpoint: `/rest/api/3/issue/${issueId}/attachments`,
+      payload: {
+        files: [filePath],
+      },
+      auth: getBasicAuthHeader(),
+      headers: { "X-Atlassian-Token": "no-check" },
+    });
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * Retrieves metadata of a Jira attachment by its ID.
+ * @param id - The unique ID of the attachment.
+ * @returns A promise resolving with the attachment metadata response.
+ */
+export const getAttachmentById = async (id: string) => {
+  try {
+    return await getRequest({
+      endpoint: `/rest/api/3/attachment/${id}`,
+      auth: getBasicAuthHeader(),
+    });
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * Deletes multiple Jira attachments given a list of attachment IDs.
+ * @param ENDPOINT - The base delete endpoint for attachments
+ * @param authToken - The authentication token used for the request.
+ * @param ids - An array of attachment IDs to be deleted.
+ * @returns A promise resolving with an array of delete responses for each attachment.
+ */
+export const deleteMultipleAttachmentByIds = async (
+  ENDPOINT: string,
+  authToken: string,
+  ids: string[]
+) => {
+  const responses = [];
+  try {
+    for (const id of ids) {
+      const res = await deleteRequest({
+        endpoint: `${ENDPOINT}/${id}`,
+        auth: authToken,
+      });
+      responses.push(res);
+    }
+    return responses;
+  } catch (error) {
     throw error;
   }
 };

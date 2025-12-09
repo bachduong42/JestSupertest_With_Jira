@@ -7,7 +7,7 @@ import { globalConfig } from "../../config/loadEnv";
  * @returns A new Issue object
  */
 export const generatePayLoadIssue = (options?: {
-  summary?: "missing" | "empty";
+  summary?: "missing";
   description?: string;
   dueDate?: string;
   [key: string]: any;
@@ -21,8 +21,6 @@ export const generatePayLoadIssue = (options?: {
   const summary = options?.summary;
   if (summary === undefined) {
     basePayload.fields.summary = faker.lorem.sentence();
-  } else if (summary === "empty") {
-    basePayload.fields.summary = "";
   } else if (summary === "missing") {
   }
 

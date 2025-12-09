@@ -1,6 +1,6 @@
 import { Attachment, Issue } from "../../common/type";
 import {
-  generateIssueID,
+  generateID,
   getBasicAuthHeader,
   getTestFilePath,
   getThrottledReadStream,
@@ -152,7 +152,7 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
   describe("Negative test case", () => {
     it("AA-004: Verify that user cannot upload a file to a non-existent issue", async () => {
       // Attempt to upload a file to a non-existent issue
-      const nonExistentIssueID = generateIssueID();
+      const nonExistentIssueID = generateID();
       const nonExistentIssueFileName = "sample.pdf";
       const filePath = getTestFilePath(nonExistentIssueFileName);
       const responseData = await postRequest({

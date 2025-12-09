@@ -23,6 +23,10 @@ export const ERROR_MESSAGES = {
     "'accountId' must be the only user identifying query parameter in GDPR strict mode.",
   ATTACHMENT_EXCEEDS_MAX_SIZE: (fileSize: number, maxSize: number) =>
     `Got error while saving attachment: Attachment size: ${fileSize} exceedes max allowed size: ${maxSize}`,
+  ATTACHMENT_NOT_EXIST: (attachmentId: string) =>
+    `The attachment with id '${attachmentId}' does not exist`,
+  NO_PERMISSION_DELETE_ATTACHMENT: (attachmentId: string) =>
+    `You do not have permission to delete attachment with id: ${attachmentId}`,
 };
 
 export const INVALID_ISSUE_ID = "invalid-id";
