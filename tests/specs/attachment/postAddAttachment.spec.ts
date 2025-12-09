@@ -1,15 +1,15 @@
-import { Attachment, Issue } from "../../common/type";
 import {
+  createNewIssueForTest,
   generateRandomID,
   getBasicAuthHeader,
+  getFileSize,
   getTestFilePath,
   getThrottledReadStream,
   isSchemaCorrect,
+  parseAttachmentResponse,
 } from "../../common/commonHelper";
-import fs from "fs";
-import { generatePayLoadIssue } from "../../data/issue/payload";
-import { createIssue, deleteIssuesByIds } from "../../common/requestHelper";
-import supertest, { Response } from "supertest";
+import { deleteIssuesByIds } from "../../common/requestHelper";
+import supertest from "supertest";
 import { postRequest } from "../../request/apiRequest";
 import { attachmentSchema } from "../../data/attachment/schema";
 import {
@@ -19,20 +19,15 @@ import {
 } from "../../common/constants";
 import { globalConfig } from "../../config/loadEnv";
 
+const ENDPOINT_ADD_ATTACHMENT = "/rest/api/3/issue";
+
 describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () => {
   // Variables, endpoints, auth setup
-  let createdIssue: Response;
-  let payload: Issue;
   let issueId: string;
-  const ENDPOINT_ADD_ATTACHMENT = "/rest/api/3/issue";
+
   const authToken = getBasicAuthHeader();
   const createdIssueIds: string[] = [];
   const request = supertest(globalConfig.baseUrl);
-
-  beforeAll(async () => {
-    // Generate payload for all tests
-    payload = generatePayLoadIssue();
-  });
 
   afterAll(async () => {
     // Cleanup created issues after all tests
@@ -42,8 +37,9 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
   describe("Positive test case", () => {
     beforeEach(async () => {
       // Create a new issue before each positive test
-      createdIssue = await createIssue(payload);
-      issueId = createdIssue.body.id;
+      issueId = await createNewIssueForTest();
+      // Store created issue ID for cleanup after tests
+      createdIssueIds.push(issueId);
     });
 
     it("AA-001: Verify that user can upload a valid file", async () => {
@@ -62,9 +58,6 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       // Validate status code
       expect(responseData.statusCode).toBe(STATUS_CODES.SUCCESS);
 
-      // Store created issue ID for cleanup after tests
-      createdIssueIds.push(issueId);
-
       // Validate response body schema
       const isSchemaValid = isSchemaCorrect(
         attachmentSchema,
@@ -72,9 +65,9 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       );
       expect(isSchemaValid).toBe(true);
 
-      // Validate uploaded file name and author
+      // Validate uploaded file name and size
       expect(responseData.body[0].filename).toBe(validFileName);
-      const actualFileSize = fs.statSync(filePath).size;
+      const actualFileSize = getFileSize(filePath);
       expect(responseData.body[0].size).toBe(actualFileSize);
     });
 
@@ -88,7 +81,7 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       const responseData = await postRequest({
         endpoint: `${ENDPOINT_ADD_ATTACHMENT}/${issueId}/attachments`,
         payload: {
-          files: files.map((f) => f.path),
+          files: [files[0]?.path, files[1]?.path],
         },
         auth: authToken,
         headers: { "X-Atlassian-Token": "no-check" },
@@ -97,9 +90,6 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       // Validate status code
       expect(responseData.statusCode).toBe(STATUS_CODES.SUCCESS);
 
-      // Store created issue ID for cleanup after tests
-      createdIssueIds.push(issueId);
-
       // Validate response body schema
       const isSchemaValid = isSchemaCorrect(
         attachmentSchema,
@@ -107,13 +97,17 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       );
       expect(isSchemaValid).toBe(true);
 
-      // Verify uploaded files' names and authors
+      // Verify uploaded files' names and size
       expect(responseData.body.length).toBe(files.length);
-      (responseData.body as Attachment[]).forEach((uploadedFile, index) => {
-        const file = files[index]!;
-        expect(uploadedFile.filename).toBe(file.name);
-        expect(uploadedFile.size).toBe(fs.statSync(file.path).size);
-      });
+
+      const extractResponseData = parseAttachmentResponse(responseData);
+      const [att1, att2] = extractResponseData;
+
+      expect(att1?.filename).toBe(files[0]?.name);
+      expect(att1?.size).toBe(getFileSize(files[0]!.path));
+
+      expect(att2?.filename).toBe(files[1]?.name);
+      expect(att2?.size).toBe(getFileSize(files[1]!.path));
     });
 
     it("AA-003: Verify that the user can upload a file with throttled bandwidth", async () => {
@@ -132,9 +126,6 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       // Validate status code
       expect(responseData.statusCode).toBe(STATUS_CODES.SUCCESS);
 
-      // Store created issue ID for cleanup after tests
-      createdIssueIds.push(issueId);
-
       // Validate response body schema
       const isSchemaValid = isSchemaCorrect(
         attachmentSchema,
@@ -142,9 +133,9 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       );
       expect(isSchemaValid).toBe(true);
 
-      // Verify uploaded files' names and authors
+      // Verify uploaded files' names and size
       expect(responseData.body[0].filename).toBe(throttledFileName);
-      const actualFileSize = fs.statSync(filePath).size;
+      const actualFileSize = getFileSize(filePath);
       expect(responseData.body[0].size).toBe(actualFileSize);
     });
   });
@@ -177,8 +168,7 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
 
     it("AA-005: Verify that user cannot upload a file larger than Jira’s maximum allowed size(1 GB)", async () => {
       // Create a new issue for testing
-      createdIssue = await createIssue(payload);
-      issueId = createdIssue.body.id;
+      issueId = await createNewIssueForTest();
 
       // Attempt to upload a file exceeding max size
       const largeFileName = "10mb.pdf";
@@ -202,7 +192,7 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       // Store created issue ID for cleanup after tests
       createdIssueIds.push(issueId);
 
-      const fileSize = fs.statSync(filePath).size;
+      const fileSize = getFileSize(filePath);
       // Check error message
       expect(responseData.text).toContain(
         ERROR_MESSAGES.ATTACHMENT_EXCEEDS_MAX_SIZE(fileSize, maxAllowedSize)

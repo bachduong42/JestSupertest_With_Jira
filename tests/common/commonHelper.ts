@@ -6,6 +6,10 @@ import fs from "fs";
 import { PassThrough } from "stream";
 import { Throttle } from "stream-throttle";
 import path from "path";
+import { generatePayLoadIssue } from "../data/issue/payload";
+import { createIssue } from "./requestHelper";
+import { Attachment } from "./type";
+import { Response } from "supertest";
 
 /**
  * Validate if the actual data matches the expected JSON schema.
@@ -77,4 +81,24 @@ export function getThrottledReadStream(
  */
 export const getTestFilePath = (fileName: string) => {
   return path.join(__dirname, "../data/attachment/", fileName);
+};
+
+export const getFileSize = (filePath: string): number => {
+  return fs.statSync(filePath).size;
+};
+
+export async function createNewIssueForTest() {
+  const payload = generatePayLoadIssue();
+  const issue = await createIssue(payload);
+  return issue.body.id;
+}
+
+export const parseAttachmentResponse = (response: Response): Attachment[] => {
+  const body = response?.body;
+
+  return body.map((item: Attachment) => ({
+    id: item.id,
+    filename: item.filename,
+    size: item.size,
+  }));
 };

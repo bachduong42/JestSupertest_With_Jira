@@ -20,13 +20,16 @@ import {
 } from "../../common/commonHelper";
 import faker from "faker";
 
+const ENDPOINT_ASSIGN_ISSUE = "/rest/api/3/issue";
+
 describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
   let createdIssue: Response;
   let fetchedIssue: Response;
   let payload: Issue;
   let issueId: string;
-  const ENDPOINT_ASSIGN_ISSUE = "/rest/api/3/issue";
+
   const authToken = getBasicAuthHeader();
+  const validAccountId = globalConfig.accountId;
 
   beforeAll(async () => {
     payload = generatePayLoadIssue();
@@ -38,13 +41,13 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
     await deleteIssueById(issueId);
   });
 
-  describe("Positive test cases - Assign issue", () => {
+  describe("Positive test cases ", () => {
     it("AI-001: Verify that user can update the assignee of an issue with a valid user ID", async () => {
       // Send assign issue request
       const response = await putRequest({
         endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${issueId}/assignee`,
         payload: {
-          accountId: globalConfig.accountId,
+          accountId: validAccountId,
         },
         auth: authToken,
       });
@@ -60,13 +63,13 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
       expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
       expect(fetchedIssue.body.fields.assignee.accountId).toEqual(
-        globalConfig.accountId
+        validAccountId
       );
     });
 
     it("AI-002: Verify that user can unassign an issue successfully", async () => {
       //  Pre-condition: Assign the issue to a user
-      await assignIssue(issueId, globalConfig.accountId);
+      await assignIssue(issueId, validAccountId);
 
       // Send API request to unassign the issue
       const response = await putRequest({
@@ -91,7 +94,7 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
     });
   });
 
-  describe("Negative test cases - Assign issue", () => {
+  describe("Negative test cases", () => {
     it("AI-003: Verify that user cannot update the assignee when the user is not found", async () => {
       const invalidAccountUser = generateAccountId();
 
@@ -162,7 +165,7 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
       const response = await putRequest({
         endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${createdIssue.body.id}/assignee`,
         payload: {
-          accountId: globalConfig.accountId,
+          accountId: validAccountId,
         },
       });
 

@@ -32,10 +32,12 @@ export interface Issue {
   update?: Record<string, any>;
 }
 export interface Attachment {
+  id: string;
   filename: string;
   size: number;
   author: {
     accountId: string;
     emailAddress: string;
   };
+  [key: string]: unknown;
 }

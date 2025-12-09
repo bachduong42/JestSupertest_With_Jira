@@ -37,7 +37,7 @@ export const attachmentSchema = {
           self: { type: "string" },
           accountId: { type: "string" },
           emailAddress: { type: "string" },
-          avatarUrls: { type: "object" }, // Jira trả object => không cần validate sâu
+          avatarUrls: { type: "object" },
           displayName: { type: "string" },
           active: { type: "boolean" },
           timeZone: { type: "string" },

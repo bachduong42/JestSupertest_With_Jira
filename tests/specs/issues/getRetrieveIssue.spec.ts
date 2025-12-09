@@ -15,12 +15,13 @@ import {
 import { issueGetSchema, issueGetSummarySchema } from "../../data/issue/schema";
 import { Issue } from "../../common/type";
 
+const ENDPOINT_GET_ISSUE = "/rest/api/3/issue";
+
 describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
   let createdIssue: Response;
   let payload: Issue;
   let issueId: string;
-  const createdIssueIds: string[] = [];
-  const ENDPOINT_GET_ISSUE = "/rest/api/3/issue";
+
   const authToken = getBasicAuthHeader();
 
   // Create issue for testing

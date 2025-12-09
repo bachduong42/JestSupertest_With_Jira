@@ -1,13 +1,12 @@
 import { Response } from "supertest";
-import { generatePayLoadIssue } from "../../data/issue/payload";
 import {
   addAttachment,
-  createIssue,
   deleteIssuesByIds,
   deleteMultipleAttachmentByIds,
   getAttachmentById,
 } from "../../common/requestHelper";
 import {
+  createNewIssueForTest,
   generateRandomID,
   getBasicAuthHeader,
   getTestFilePath,
@@ -18,7 +17,7 @@ import { ERROR_MESSAGES, STATUS_CODES } from "../../common/constants";
 const ENDPOINT_DELETE_ATTACHMENT = "/rest/api/3/attachment";
 
 describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
-  let createdIssue: Response;
+  let issueId: string;
   let attachmentRes: Response;
   let attachmentId: string;
 
@@ -31,11 +30,10 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
 
   //Helper: create issue + upload file + get attachmentId
   beforeEach(async () => {
-    const payload = generatePayLoadIssue();
-    createdIssue = await createIssue(payload);
-    createdIssueIds.push(createdIssue.body.id);
+    issueId = await createNewIssueForTest();
+    createdIssueIds.push(issueId);
 
-    attachmentRes = await addAttachment(createdIssue.body.id, files[0]!.path);
+    attachmentRes = await addAttachment(issueId, files[0]!.path);
     attachmentId = attachmentRes.body[0].id;
   });
 
@@ -67,10 +65,7 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
 
     it("DA-002: Verify that user can delete multiple attachment sequentially", async () => {
       // Upload a second attachment
-      const secondAttachment = await addAttachment(
-        createdIssue.body.id,
-        files[1]?.path!
-      );
+      const secondAttachment = await addAttachment(issueId, files[1]?.path!);
       const attachmentId2 = secondAttachment.body[0].id;
 
       // Delete multiple attachments
@@ -105,6 +100,7 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
       expect(deleteResponse.statusCode).toBe(STATUS_CODES.NOT_FOUND);
 
       // Check error message
+      expect(deleteResponse.body).toHaveProperty("errorMessages");
       expect(deleteResponse.body.errorMessages.length).toBe(1);
       expect(deleteResponse.body.errorMessages[0]).toEqual(
         ERROR_MESSAGES.ATTACHMENT_NOT_EXIST(nonExistentAttachmentId.toString())
@@ -120,6 +116,7 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
       expect(deleteResponse.statusCode).toBe(STATUS_CODES.FORBIDDEN);
 
       // Check error message
+      expect(deleteResponse.body).toHaveProperty("errorMessages");
       expect(deleteResponse.body.errorMessages.length).toBe(1);
       expect(deleteResponse.body.errorMessages[0]).toEqual(
         ERROR_MESSAGES.NO_PERMISSION_DELETE_ATTACHMENT(attachmentId)
@@ -144,6 +141,7 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
       expect(secondDeleteResponse.statusCode).toBe(STATUS_CODES.NOT_FOUND);
 
       // Check error message
+      expect(secondDeleteResponse.body).toHaveProperty("errorMessages");
       expect(secondDeleteResponse.body.errorMessages.length).toBe(1);
       expect(secondDeleteResponse.body.errorMessages[0]).toEqual(
         ERROR_MESSAGES.ATTACHMENT_NOT_EXIST(attachmentId.toString())

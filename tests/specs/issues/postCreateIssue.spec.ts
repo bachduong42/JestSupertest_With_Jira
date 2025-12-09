@@ -7,10 +7,12 @@ import { postRequest } from "../../request/apiRequest";
 import { getBasicAuthHeader, isSchemaCorrect } from "../../common/commonHelper";
 import faker from "faker";
 
+const ENDPOINT_CREATE_ISSUE = "/rest/api/3/issue";
+
 describe("POST - v3/api/issue - Create an issue", () => {
   let createdIssue: Response;
   let fetchedIssue: Response;
-  const ENDPOINT_CREATE_ISSUE = "/rest/api/3/issue";
+
   const createdIssueIds: string[] = [];
   const authToken = getBasicAuthHeader();
 
@@ -19,13 +21,13 @@ describe("POST - v3/api/issue - Create an issue", () => {
     await deleteIssuesByIds(createdIssueIds);
   });
 
-  describe("Positive test cases - POST - v3/api/issue - Create an issue", () => {
+  describe("Positive test cases", () => {
     it("CI-001: Verify that user can create a new issue with valid required fields", async () => {
-      const payload = generatePayLoadIssue();
+      const validRequiredPayload = generatePayLoadIssue();
       // Send request to create a new issue
       createdIssue = await postRequest({
         endpoint: ENDPOINT_CREATE_ISSUE,
-        payload: payload,
+        payload: validRequiredPayload,
         auth: authToken,
       });
 
@@ -42,7 +44,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
       // Retrieve created issue and verify data
       fetchedIssue = await getIssueById(createdIssue.body.id);
 
-      const expectedFields = payload.fields;
+      const expectedFields = validRequiredPayload.fields;
       expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
       expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
@@ -56,14 +58,14 @@ describe("POST - v3/api/issue - Create an issue", () => {
     });
 
     it("CI-002: Verify that user can create a new issue with valid required and optional fields (description, duedate) ", async () => {
-      const payload = generatePayLoadIssue({
+      const validRequiredAndOptionalPayload = generatePayLoadIssue({
         description: faker.lorem.paragraph(),
         dueDate: faker.date.future().toISOString().slice(0, 10),
       });
       //  Send request to create a new issue
       createdIssue = await postRequest({
         endpoint: ENDPOINT_CREATE_ISSUE,
-        payload: payload,
+        payload: validRequiredAndOptionalPayload,
         auth: authToken,
       });
 
@@ -80,7 +82,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
       // Retrieve created issue and verify data
       fetchedIssue = await getIssueById(createdIssue.body.id);
 
-      const expectedFields = payload.fields;
+      const expectedFields = validRequiredAndOptionalPayload.fields;
       expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
       expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
@@ -98,13 +100,15 @@ describe("POST - v3/api/issue - Create an issue", () => {
     });
   });
 
-  describe("Negative test cases - POST - v3/api/issue - Create an issue", () => {
+  describe("Negative test cases", () => {
     it("CI-003: Verify that user cannot create a new issue when the Summary field is missing", async () => {
-      const payload = generatePayLoadIssue({ summary: "missing" });
+      const missingSummaryPayload = generatePayLoadIssue({
+        summary: "missing",
+      });
       // Send request to create a new issue
       createdIssue = await postRequest({
         endpoint: ENDPOINT_CREATE_ISSUE,
-        payload: payload,
+        payload: missingSummaryPayload,
         auth: authToken,
       });
 
@@ -120,13 +124,13 @@ describe("POST - v3/api/issue - Create an issue", () => {
     });
 
     it("CI-004: Verify that user cannot create a new issue when entering an invalid Due date", async () => {
-      const payload = generatePayLoadIssue({
+      const invalidDueDatePayload = generatePayLoadIssue({
         dueDate: "duedate is a string",
       });
       //  Send request to create a new issue
       createdIssue = await postRequest({
         endpoint: ENDPOINT_CREATE_ISSUE,
-        payload: payload,
+        payload: invalidDueDatePayload,
         auth: authToken,
       });
 
@@ -142,11 +146,11 @@ describe("POST - v3/api/issue - Create an issue", () => {
     });
 
     it("CI-005: Verify that user cannot create a new issue without authentication", async () => {
-      const payload = generatePayLoadIssue();
+      const validPayloadNoAuth = generatePayLoadIssue();
       //  Send request to create a new issue without authentication
       createdIssue = await postRequest({
         endpoint: ENDPOINT_CREATE_ISSUE,
-        payload: payload,
+        payload: validPayloadNoAuth,
       });
 
       // Validate status code
