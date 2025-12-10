@@ -2,6 +2,7 @@ import supertest from "supertest";
 import type { APIRequestOptions } from "../types/type";
 import { globalConfig } from "../config/loadEnv";
 import { HttpMethods } from "../common/enums";
+import { logger } from "../common/logger";
 
 /**
  * Reusable function to perform API requests using Supertest.
@@ -22,42 +23,56 @@ export const apiRequest = async ({
   auth,
   treatAsPlainText,
 }: APIRequestOptions) => {
-  let req = supertest(globalConfig.baseUrl)[method](endpoint);
+  try {
+    let req = supertest(globalConfig.baseUrl)[method](endpoint);
 
-  const hasFiles = payload && Array.isArray(payload.files);
+    const hasFiles = payload && Array.isArray(payload.files);
 
-  // Set Authorization header if provided
-  if (auth) {
-    req = req.set("Authorization", auth);
-  }
-  // Apply any custom headers before sending the request
-  if (headers) {
-    Object.entries(headers).forEach(([k, v]) => req.set(k, v));
-  }
+    // Set Authorization header if provided
+    if (auth) {
+      req = req.set("Authorization", auth);
+    }
+    // Apply any custom headers before sending the request
+    if (headers) {
+      Object.entries(headers).forEach(([k, v]) => req.set(k, v));
+    }
 
-  if (!hasFiles) {
-    // Set Content-Type for JSON payloads
-    req = req.set("Content-Type", "application/json");
-    if (payload) req = req.send(payload);
-  } else {
-    // Multipart/form-data request for file uploads
-    payload.files.forEach((filePath: string) => {
-      req = req.attach("file", filePath);
-    });
+    if (!hasFiles) {
+      // Set Content-Type for JSON payloads
+      req = req.set("Content-Type", "application/json");
+      if (payload) req = req.send(payload);
+    } else {
+      // Multipart/form-data request for file uploads
+      payload.files.forEach((filePath: string) => {
+        req = req.attach("file", filePath);
+      });
 
-    // Buffer and parse response as plain text
-    if (treatAsPlainText) {
-      req = req.buffer(true).parse((res, callback) => {
-        res.text = "";
-        res.on("data", (chunk) => (res.text += chunk));
-        res.on("end", () => callback(null, res.text));
+      // Buffer and parse response as plain text
+      if (treatAsPlainText) {
+        req = req.buffer(true).parse((res, callback) => {
+          res.text = "";
+          res.on("data", (chunk) => (res.text += chunk));
+          res.on("end", () => callback(null, res.text));
+        });
+      }
+    }
+
+    if (params) req = req.query(params);
+
+    return req;
+  } catch (error) {
+    if (error instanceof Error) {
+      logger.error(`[API Exception] ${method} ${endpoint}`, {
+        message: error.message,
+        stack: error.stack,
+      });
+    } else {
+      logger.error(`[API Exception] ${method} ${endpoint}`, {
+        error: String(error),
       });
     }
+    throw error;
   }
-
-  if (params) req = req.query(params);
-
-  return req;
 };
 
 /**

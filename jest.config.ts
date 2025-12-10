@@ -13,12 +13,10 @@ export default {
     [
       "jest-html-reporters",
       {
-        publicPath: "./reports",
+        publicPath: "./tests/reports",
         filename: "report.html",
         pageTitle: "API Test Report",
         expand: true,
-        openReport: true,
-        includeConsoleLog: true,
       },
     ],
   ],

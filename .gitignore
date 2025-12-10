@@ -4,5 +4,5 @@ node_modules/
 # Jest coverage reports
 coverage/
 
-reports/*
-!reports/.gitkeep
+tests/reports/*
+!tests/reports/.gitkeep

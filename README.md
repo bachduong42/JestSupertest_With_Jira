@@ -15,28 +15,50 @@ This project implements a custom, scalable API testing framework using Jest and 
 
 ```sh
 project-root/
-├── config/
-│   ├── globalConfig.ts          # Base URL, credentials, issueTypeId
-│   ├── .env.epic                # Epic environment variables 🔒
-│   └── .env.bug                 # Bug environment variables 🔒
-├── helpers/
-│   ├── constants.ts             # Endpoints, status codes, reusable constants
-│   ├── enums.ts                 # HTTP methods, environment enums
-│   ├── apiRequest.ts            # Reusable HTTP client using Supertest
-│   └── fakerHelper.ts           # Random data generator using Faker
-├── __tests__/
-│   ├── issues/
-│   │   ├── createIssue.spec.ts
-│   │   ├── getIssue.spec.ts
-│   │   └── assignIssue.spec.ts
-│   └── attachments/
-│       ├── addAttachment.spec.ts
-│       └── deleteAttachment.spec.ts
+├── tests/
+│   ├── common/
+│   │   ├── commonHelper.ts       # Hàm helper dùng chung
+│   │   ├── requestHelper.ts      # Wrapper reusable cho request
+│   │   ├── constants.ts          # Endpoint, status code, reusable constants
+│   │   └── enums.ts              # HTTP methods, environment enums
+│   │
+│   ├── config/
+│   │   └── loadEnv.ts            # Load .env.bug hoặc .env.epic dựa trên TEST_ENV
+│   │
+│   ├── data/
+│   │   ├── issue/
+│   │   │   ├── payload.ts        # Payload generator
+│   │   │   └── schema.ts         # JSON schema validation
+│   │   └── attachment/
+│   │       └── schema.ts         # JSON schema validation
+│   │
+│   ├── request/
+│   │   └── apiRequest.ts         # Supertest wrapper
+│   │
+│   ├── types/
+│   │   ├── types.ts              # TypeScript type definitions
+│   │   └── streamThrottles.d.ts  # Types for stream throttling
+│   │
+│   ├── specs/
+│   │   ├── issues/
+│   │   │   ├── postCreateIssue.spec.ts
+│   │   │   ├── getRetrieveIssue.spec.ts
+│   │   │   └── putAssignIssue.spec.ts
+│   │   └── attachments/
+│   │       ├── postAddAttachment.spec.ts
+│   │       └── deleteAttachment.spec.ts
+│   │
+│   └── reports/
+│       └── .gitkeep              # Giữ folder rỗng trong Git
+│
+├── jest.config.ts                # Jest + ts-jest config + HTML reporter
+├── .env.bug                      # Environment variables cho bug
+├── .env.epic                     # Environment variables cho epic
 ├── package.json
-├── jest.config.ts
 ├── tsconfig.json
 ├── .gitignore
 └── README.md
+
 
 ```
 
@@ -53,19 +75,48 @@ cd DuongVan_Automation_With_Jira
 
 ```sh
 npm install
-
 ```
 
-3. Run Tests:
+3. Set up environment variables:
+
+- The project already contains .env.bug and .env.epic files. You just need to replace the content with your Jira credentials:
 
 ```sh
-npm test
+# Replace with your real Jira email
+USER_EMAIL=your-email
+# Replace with your real Jira API token
+TOKEN=your-token
+```
+
+4. Run Tests:
+
+- Run all tests(epic default):
+
+```sh
+npm run test
 ```
 
 - Run tests for a specific environment:
 
 ```sh
-TEST_ENV=epic npm run test:dev
+npm run test:epic
+npm run test:bug
+```
+
+- Run a specific file/spec:
+
+```sh
+npm run test postCreateIssue
+npm run test getRetrieveIssue
+npm run test putAssignIssue
+npm run test postAddAttachment
+npm run test deleteDeleteAttachment
+```
+
+5. View test reports
+
+```sh
+start tests/reports/report.html
 ```
 
 ## 🛠 Technology Stack

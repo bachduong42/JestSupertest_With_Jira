@@ -13,7 +13,8 @@
   "scripts": {
     "test": "jest",
     "test:epic": "cross-env TEST_ENV=EPIC jest",
-    "test:bug": "cross-env TEST_ENV=BUG jest"
+    "test:bug": "cross-env TEST_ENV=BUG jest",
+    "test:debug": "cross-env DEBUG=true jest"
   },
   "devDependencies": {
     "@types/faker": "^5.5.9",
