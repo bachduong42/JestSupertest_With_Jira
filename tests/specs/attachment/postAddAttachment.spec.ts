@@ -116,9 +116,13 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
     it("PAA-003: Verify that the user can upload a file with throttled bandwidth", async () => {
       // Upload a file using throttled stream to simulate slow network
       const throttledFileName = "1mb.pdf";
+      const bandwidthKBPS = 50;
       const filePath = CommonHelper.getTestFilePath(throttledFileName);
       // Throttled stream to simulate slow network (50 KB/s)
-      const throttledStream = CommonHelper.getThrottledReadStream(filePath, 50);
+      const throttledStream = CommonHelper.getThrottledReadStream(
+        filePath,
+        bandwidthKBPS
+      );
 
       const uploadStartTime = Date.now();
 
@@ -146,7 +150,7 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
 
       const expectedDurationMs = CommonHelper.getExpectedDuration(
         actualFileSize,
-        50
+        bandwidthKBPS
       );
       expect(uploadDuration).toBeGreaterThanOrEqual(expectedDurationMs * 0.9);
     });

@@ -1,12 +1,16 @@
 import { Response } from "supertest";
 import {
   addAttachment,
+  deleteAttachmentById,
   deleteIssuesByIds,
-  deleteMultipleAttachmentByIds,
   getAttachmentById,
 } from "../../common/requestHelper";
 import { deleteRequest } from "../../request/apiRequest";
-import { ERROR_MESSAGES, STATUS_CODES } from "../../common/constants";
+import {
+  ERROR_MESSAGES,
+  PERFORMANCE_THRESHOLDS,
+  STATUS_CODES,
+} from "../../common/constants";
 import { CommonHelper } from "../../common/commonHelper";
 
 const ENDPOINT_DELETE_ATTACHMENT = "/rest/api/3/attachment";
@@ -58,28 +62,30 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
       );
     });
 
-    it("DDA-002: Verify that user can delete multiple attachment sequentially", async () => {
-      // Upload a second attachment
-      const secondAttachment = await addAttachment(issueId, files[1]?.path!);
-      const secondAttachmentId = secondAttachment.body[0].id;
+    it("DDA-002: Verify that deleting an attachment meets the required performance under normal load", async () => {
+      const start = Date.now();
+      // Delete attachment
+      const deleteResponse = await deleteRequest({
+        endpoint: `${ENDPOINT_DELETE_ATTACHMENT}/${attachmentId}`,
+        auth: authToken,
+      });
 
-      // Delete multiple attachments
-      const responseDataList = await deleteMultipleAttachmentByIds(
-        ENDPOINT_DELETE_ATTACHMENT,
-        authToken,
-        [attachmentId, secondAttachmentId]
+      const duration = Date.now() - start;
+      // Validate status code
+      expect(deleteResponse.statusCode).toBe(STATUS_CODES.NO_CONTENT);
+
+      // Performance check
+      expect(duration).toBeLessThan(PERFORMANCE_THRESHOLDS.DELETE_ATTACHMENT);
+
+      // Verify attachment is deleted
+      const getResponse = await getAttachmentById(attachmentId);
+
+      expect(getResponse.statusCode).toBe(STATUS_CODES.NOT_FOUND);
+      expect(getResponse.body).toHaveProperty("errorMessages");
+      expect(getResponse.body.errorMessages.length).toBe(1);
+      expect(getResponse.body.errorMessages[0]).toEqual(
+        ERROR_MESSAGES.ATTACHMENT_NOT_EXIST(attachmentId)
       );
-
-      //  Validate all delete operations return 204
-      expect(responseDataList[0]?.statusCode).toBe(STATUS_CODES.NO_CONTENT);
-      expect(responseDataList[1]?.statusCode).toBe(STATUS_CODES.NO_CONTENT);
-
-      // Verify both are deleted
-      const firstLookup = await getAttachmentById(attachmentId);
-      expect(firstLookup.statusCode).toBe(STATUS_CODES.NOT_FOUND);
-
-      const secondLookup = await getAttachmentById(secondAttachmentId);
-      expect(secondLookup.statusCode).toBe(STATUS_CODES.NOT_FOUND);
     });
   });
   describe("Negative test cases", () => {
@@ -119,11 +125,7 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
 
     it("DDA-005: Verify that user cannot delete an attachment that has already been deleted", async () => {
       // PRE-DELETE the attachment
-      await deleteMultipleAttachmentByIds(
-        ENDPOINT_DELETE_ATTACHMENT,
-        authToken,
-        [attachmentId]
-      );
+      await deleteAttachmentById(attachmentId);
 
       // Attempt to delete again
       const secondDeleteResponse = await deleteRequest({

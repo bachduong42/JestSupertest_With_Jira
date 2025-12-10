@@ -32,3 +32,6 @@ export const ERROR_MESSAGES = {
 export const INVALID_ISSUE_ID = "invalid-id";
 export const EMPTY_VALUE = "";
 export const MAX_ALLOWED_SIZE = 8388608;
+export const PERFORMANCE_THRESHOLDS = {
+  DELETE_ATTACHMENT: 1000,
+};

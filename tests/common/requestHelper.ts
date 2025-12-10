@@ -135,27 +135,16 @@ export const getAttachmentById = async (id: string) => {
 };
 
 /**
- * Deletes multiple Jira attachments given a list of attachment IDs.
- * @param ENDPOINT - The base delete endpoint for attachments
- * @param authToken - The authentication token used for the request.
- * @param ids - An array of attachment IDs to be deleted.
- * @returns A promise resolving with an array of delete responses for each attachment.
+ * Delete an attachment by its ID.
+ * @param {string} id - The ID of the attachment to delete.
+ * @returns {Promise<Response>} The response from the DELETE request.
  */
-export const deleteMultipleAttachmentByIds = async (
-  ENDPOINT: string,
-  authToken: string,
-  ids: string[]
-) => {
-  const responses = [];
+export const deleteAttachmentById = async (id: string) => {
   try {
-    for (const id of ids) {
-      const res = await deleteRequest({
-        endpoint: `${ENDPOINT}/${id}`,
-        auth: authToken,
-      });
-      responses.push(res);
-    }
-    return responses;
+    return await deleteRequest({
+      endpoint: `/rest/api/3/attachment/${id}`,
+      auth: authToken,
+    });
   } catch (error) {
     throw error;
   }
