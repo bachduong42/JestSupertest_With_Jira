@@ -8,4 +8,18 @@ export default {
   transform: {
     ...tsJestTransformCfg,
   },
+  reporters: [
+    "default",
+    [
+      "jest-html-reporters",
+      {
+        publicPath: "./reports",
+        filename: "report.html",
+        pageTitle: "API Test Report",
+        expand: true,
+        openReport: true,
+        includeConsoleLog: true,
+      },
+    ],
+  ],
 };
