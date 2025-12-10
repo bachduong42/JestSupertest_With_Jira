@@ -11,9 +11,9 @@
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "test": "jest --coverage",
-    "test:epic": "cross-env TEST_ENV=EPIC jest --coverage",
-    "test:bug": "cross-env TEST_ENV=BUG jest --coverage"
+    "test": "jest",
+    "test:epic": "cross-env TEST_ENV=EPIC jest",
+    "test:bug": "cross-env TEST_ENV=BUG jest"
   },
   "devDependencies": {
     "@types/faker": "^5.5.9",

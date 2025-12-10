@@ -5,7 +5,7 @@ import {
   putRequest,
 } from "../request/apiRequest";
 import { getBasicAuthHeader } from "./commonHelper";
-import { Issue } from "./type";
+import { Issue } from "../types/type";
 
 /**
  * This function uses the API to create a new issue in Jira.

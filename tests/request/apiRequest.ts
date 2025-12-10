@@ -1,5 +1,5 @@
 import supertest from "supertest";
-import type { APIRequestOptions } from "../common/type";
+import type { APIRequestOptions } from "../types/type";
 import { globalConfig } from "../config/loadEnv";
 import { HttpMethods } from "../common/enums";
 
@@ -10,6 +10,7 @@ import { HttpMethods } from "../common/enums";
  * @param payload The request body data (used for POST/PUT).
  * @param params Query parameters to append to the request.
  * @param headers Custom headers for the request.
+ * @param treatAsPlainText - If true, the response will be buffered and returned as plain text instead of being auto-parsed as JSON
  * @returns The Supertest response object.
  */
 export const apiRequest = async ({
@@ -19,6 +20,7 @@ export const apiRequest = async ({
   params,
   headers,
   auth,
+  treatAsPlainText,
 }: APIRequestOptions) => {
   let req = supertest(globalConfig.baseUrl)[method](endpoint);
 
@@ -42,6 +44,15 @@ export const apiRequest = async ({
     payload.files.forEach((filePath: string) => {
       req = req.attach("file", filePath);
     });
+
+    // Buffer and parse response as plain text
+    if (treatAsPlainText) {
+      req = req.buffer(true).parse((res, callback) => {
+        res.text = "";
+        res.on("data", (chunk) => (res.text += chunk));
+        res.on("end", () => callback(null, res.text));
+      });
+    }
   }
 
   if (params) req = req.query(params);

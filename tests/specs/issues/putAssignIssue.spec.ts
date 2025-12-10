@@ -2,11 +2,10 @@ import { Response } from "supertest";
 import {
   assignIssue,
   createIssue,
-  deleteIssueById,
+  deleteIssuesByIds,
   getIssueById,
 } from "../../common/requestHelper";
-import { Issue } from "../../common/type";
-import { generatePayLoadIssue } from "../../data/issue/payload";
+import { Issue } from "../../types/type";
 import { putRequest } from "../../request/apiRequest";
 import { globalConfig } from "../../config/loadEnv";
 import {
@@ -19,30 +18,33 @@ import {
   getBasicAuthHeader,
 } from "../../common/commonHelper";
 import faker from "faker";
+import { generateIssueWithRequiredFields } from "../../data/issue/payload";
 
 const ENDPOINT_ASSIGN_ISSUE = "/rest/api/3/issue";
 
 describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
+  // Variables, auth setup
   let createdIssue: Response;
   let fetchedIssue: Response;
   let payload: Issue;
   let issueId: string;
-
+  const createdIssueIds: string[] = [];
   const authToken = getBasicAuthHeader();
   const validAccountId = globalConfig.accountId;
 
-  beforeAll(async () => {
-    payload = generatePayLoadIssue();
+  beforeEach(async () => {
+    payload = generateIssueWithRequiredFields();
     createdIssue = await createIssue(payload);
     issueId = createdIssue.body.id;
+    createdIssueIds.push(issueId);
   });
 
   afterAll(async () => {
-    await deleteIssueById(issueId);
+    await deleteIssuesByIds(createdIssueIds);
   });
 
   describe("Positive test cases ", () => {
-    it("AI-001: Verify that user can update the assignee of an issue with a valid user ID", async () => {
+    it("PAI-001: Verify that user can update the assignee of an issue with a valid user ID", async () => {
       // Send assign issue request
       const response = await putRequest({
         endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${issueId}/assignee`,
@@ -67,7 +69,7 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
       );
     });
 
-    it("AI-002: Verify that user can unassign an issue successfully", async () => {
+    it("PAI-002: Verify that user can unassign an issue successfully", async () => {
       //  Pre-condition: Assign the issue to a user
       await assignIssue(issueId, validAccountId);
 
@@ -95,7 +97,7 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
   });
 
   describe("Negative test cases", () => {
-    it("AI-003: Verify that user cannot update the assignee when the user is not found", async () => {
+    it("PAI-003: Verify that user cannot update the assignee when the user is not found", async () => {
       const invalidAccountUser = generateAccountId();
 
       //Send API request to assign the issue with invalid account user
@@ -118,7 +120,7 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
       );
     });
 
-    it("AI-004: Verify that user cannot update the assignee when accountId is empty", async () => {
+    it("PAI-004: Verify that user cannot update the assignee when accountId is empty", async () => {
       const invalidAccountUser = EMPTY_VALUE;
 
       //Send API request to assign the issue with invalid account user
@@ -141,7 +143,7 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
       );
     });
 
-    it("AI-005: Verify that updating the assignee fails when using a field other than accountId", async () => {
+    it("PAI-005: Verify that updating the assignee fails when using a field other than accountId", async () => {
       const response = await putRequest({
         endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${issueId}/assignee`,
         payload: {
@@ -161,9 +163,9 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
       );
     });
 
-    it("AI-006: Verify that user cannot update the assignee without authentication", async () => {
+    it("PAI-006: Verify that user cannot update the assignee without authentication", async () => {
       const response = await putRequest({
-        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${createdIssue.body.id}/assignee`,
+        endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${issueId}/assignee`,
         payload: {
           accountId: validAccountId,
         },

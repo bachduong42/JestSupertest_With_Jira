@@ -1,5 +1,5 @@
-import type { HttpMethods } from "./enums";
-
+import type { HttpMethods } from "../common/enums";
+import fs from "fs";
 export interface APIRequestOptions {
   endpoint: string;
   method: HttpMethods;
@@ -7,6 +7,7 @@ export interface APIRequestOptions {
   params?: Record<string, string>;
   headers?: Record<string, string>;
   auth?: string;
+  treatAsPlainText?: boolean;
 }
 
 export interface Issue {

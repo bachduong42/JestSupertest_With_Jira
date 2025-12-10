@@ -1,5 +1,4 @@
 import { createIssue, deleteIssueById } from "../../common/requestHelper";
-import { generatePayLoadIssue } from "../../data/issue/payload";
 import type { Response } from "supertest";
 import { getRequest } from "../../request/apiRequest";
 import {
@@ -13,20 +12,21 @@ import {
   isSchemaCorrect,
 } from "../../common/commonHelper";
 import { issueGetSchema, issueGetSummarySchema } from "../../data/issue/schema";
-import { Issue } from "../../common/type";
+import { Issue } from "../../types/type";
+import { generateIssueWithRequiredFields } from "../../data/issue/payload";
 
 const ENDPOINT_GET_ISSUE = "/rest/api/3/issue";
 
 describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
+  // Variables, auth setup
   let createdIssue: Response;
   let payload: Issue;
   let issueId: string;
-
   const authToken = getBasicAuthHeader();
 
   // Create issue for testing
   beforeAll(async () => {
-    payload = generatePayLoadIssue();
+    payload = generateIssueWithRequiredFields();
     createdIssue = await createIssue(payload);
     issueId = createdIssue.body.id;
   });
@@ -37,7 +37,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
   });
 
   describe("Positive test cases", () => {
-    it("GI-001: Verify that user can retrieve an issue successfully with a valid issueId", async () => {
+    it("GGI-001: Verify that user can retrieve an issue successfully with a valid issueId", async () => {
       // Send a request get issue
       const fetchedIssue = await getRequest({
         endpoint: `${ENDPOINT_GET_ISSUE}/${issueId}`,
@@ -66,7 +66,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       );
     });
 
-    it("GI-002: Verify that user can retrieve an issue with a valid issueId and selected optional parameters (fields)", async () => {
+    it("GGI-002: Verify that user can retrieve an issue with a valid issueId and selected optional parameters (fields)", async () => {
       // Send a request get issue
       const fetchedIssue = await getRequest({
         endpoint: `${ENDPOINT_GET_ISSUE}/${issueId}`,
@@ -97,7 +97,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
   });
 
   describe("Negative test cases", () => {
-    it("GI-003: Verify that user cannot retrieve an issue when the issue does not exist", async () => {
+    it("GGI-003: Verify that user cannot retrieve an issue when the issue does not exist", async () => {
       const randomIssueID = generateRandomID();
       // Send a request get issue with random issue id
       const fetchedIssue = await getRequest({
@@ -116,7 +116,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       );
     });
 
-    it("GI-004: Verify that user cannot retrieve an issue with an invalid issueId format", async () => {
+    it("GGI-004: Verify that user cannot retrieve an issue with an invalid issueId format", async () => {
       const invalidIssueId = INVALID_ISSUE_ID;
       // Send a request get issue with invalid issue id format
       const fetchedIssue = await getRequest({
@@ -135,7 +135,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       );
     });
 
-    it("GI-005: Verify that user cannot retrieve an issue without authentication", async () => {
+    it("GGI-005: Verify that user cannot retrieve an issue without authentication", async () => {
       // Send a request get issue without authentication
       const fetchedIssue = await getRequest({
         endpoint: `${ENDPOINT_GET_ISSUE}/${issueId}`,

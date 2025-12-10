@@ -6,10 +6,10 @@ import fs from "fs";
 import { PassThrough } from "stream";
 import { Throttle } from "stream-throttle";
 import path from "path";
-import { generatePayLoadIssue } from "../data/issue/payload";
 import { createIssue } from "./requestHelper";
-import { Attachment } from "./type";
+import { Attachment } from "../types/type";
 import { Response } from "supertest";
+import { generateIssueWithRequiredFields } from "../data/issue/payload";
 
 /**
  * Validate if the actual data matches the expected JSON schema.
@@ -83,22 +83,46 @@ export const getTestFilePath = (fileName: string) => {
   return path.join(__dirname, "../data/attachment/", fileName);
 };
 
+/**
+ * Get the file size (in bytes) of a given file path.
+ * @param filePath - Path to the file
+ * @returns Size of file in bytes
+ */
 export const getFileSize = (filePath: string): number => {
   return fs.statSync(filePath).size;
 };
 
+/**
+ * Create a new Jira issue using the default payload for testing.
+ * @returns The ID of the newly created issue
+ */
 export async function createNewIssueForTest() {
-  const payload = generatePayLoadIssue();
+  const payload = generateIssueWithRequiredFields();
   const issue = await createIssue(payload);
   return issue.body.id;
 }
 
+/**
+ * Parse Jira attachment upload response and return essential fields only.
+ * @param response Supertest response object from the attachment API.
+ * @returns Array of simplified attachment info { id, filename, size }.
+ */
 export const parseAttachmentResponse = (response: Response): Attachment[] => {
   const body = response?.body;
-
   return body.map((item: Attachment) => ({
     id: item.id,
     filename: item.filename,
     size: item.size,
   }));
 };
+
+/**
+ * Compute the expected upload duration (in milliseconds)
+ * @param fileSizeBytes - Total size of the file in bytes.
+ * @param rateKBps - Upload speed limit in KB/s used during throttling.
+ * @returns Expected duration in milliseconds for the upload to complete.
+ */
+export function getExpectedDuration(fileSizeBytes: number, rateKBps: number) {
+  const uploadSpeed = rateKBps * 1024;
+  return (fileSizeBytes / uploadSpeed) * 1000;
+}

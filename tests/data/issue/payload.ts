@@ -1,53 +1,70 @@
-import type { Issue } from "../../../tests/common/type";
+import type { Issue } from "../../types/type";
 import faker from "faker";
 import { globalConfig } from "../../config/loadEnv";
+import { INVALID_ISSUE_ID } from "../../common/constants";
+
+type OptionalFields = Partial<Issue["fields"]>;
+
 /**
- * Sample issue data with default required fields, used for testing issue creation.
- * @param options Optional fields to override or add (e.g., description, dueDate)
- * @returns A new Issue object
+ * Generate a base issue payload with required fields and allows adding optional fields.
+ * @param optionalFields - Fields to override or append to the default payload
+ * @returns Issue payload object
  */
-export const generatePayLoadIssue = (options?: {
-  summary?: "missing";
-  description?: string;
-  dueDate?: string;
-  [key: string]: any;
-}): Issue => {
-  const basePayload: Issue = {
+export const generateIssue = (optionalFields: OptionalFields = {}): Issue => {
+  return {
     fields: {
-      issuetype: { id: globalConfig.project.issueTypeId },
       project: { id: globalConfig.project.id },
+      issuetype: { id: globalConfig.project.issueTypeId },
+      summary: faker.lorem.sentence(),
+      ...optionalFields,
     },
   };
-  const summary = options?.summary;
-  if (summary === undefined) {
-    basePayload.fields.summary = faker.lorem.sentence();
-  } else if (summary === "missing") {
-  }
+};
 
-  if (!options) return basePayload;
+/**
+ * Generate an issue with only required fields.
+ * @returns Issue payload with default required fields
+ */
+export const generateIssueWithRequiredFields = (): Issue => {
+  return generateIssue();
+};
 
-  const { summary: _ignored, description, dueDate, ...rest } = options;
-
-  basePayload.fields = {
-    ...basePayload.fields,
-    ...rest,
-  };
-
-  if (description !== undefined) {
-    basePayload.fields.description = {
+/**
+ * Generate an issue with both required fields and optional fields
+ * @returns Issue payload containing optional fields
+ */
+export const generateIssueWithOptionalFields = (): Issue => {
+  return generateIssue({
+    description: {
       type: "doc",
       version: 1,
       content: [
         {
           type: "paragraph",
-          content: [{ type: "text", text: description }],
+          content: [{ type: "text", text: faker.lorem.paragraph() }],
         },
       ],
-    };
-  }
+    },
+    duedate: faker.date.future().toISOString().split("T")[0]!,
+  });
+};
 
-  if (dueDate !== undefined) {
-    basePayload.fields.duedate = dueDate;
-  }
-  return basePayload;
+/**
+ * Generate an issue payload with an invalid due date value.
+ * @returns Issue payload with invalid due date
+ */
+export const generateIssueWithInvalidDueDate = (): Issue => {
+  return generateIssue({
+    duedate: INVALID_ISSUE_ID,
+  });
+};
+
+/**
+ * Generate an issue payload missing the required "summary" field.
+ * @returns Issue payload without the summary field
+ */
+export const generateIssueMissingSummary = (): Issue => {
+  const payload = generateIssue();
+  delete payload.fields.summary;
+  return payload;
 };
