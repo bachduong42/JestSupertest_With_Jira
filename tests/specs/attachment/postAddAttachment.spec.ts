@@ -1,14 +1,3 @@
-import {
-  createNewIssueForTest,
-  generateRandomID,
-  getBasicAuthHeader,
-  getExpectedDuration,
-  getFileSize,
-  getTestFilePath,
-  getThrottledReadStream,
-  isSchemaCorrect,
-  parseAttachmentResponse,
-} from "../../common/commonHelper";
 import { deleteIssuesByIds } from "../../common/requestHelper";
 import supertest from "supertest";
 import { postRequest } from "../../request/apiRequest";
@@ -19,6 +8,7 @@ import {
   STATUS_CODES,
 } from "../../common/constants";
 import { globalConfig } from "../../config/loadEnv";
+import { CommonHelper } from "../../common/commonHelper";
 jest.setTimeout(30000);
 
 const ENDPOINT_ADD_ATTACHMENT = "/rest/api/3/issue";
@@ -26,7 +16,7 @@ const ENDPOINT_ADD_ATTACHMENT = "/rest/api/3/issue";
 describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () => {
   // Variables, auth setup
   let issueId: string;
-  const authToken = getBasicAuthHeader();
+  const authToken = CommonHelper.getBasicAuthHeader();
   const createdIssueIds: string[] = [];
   const request = supertest(globalConfig.baseUrl);
 
@@ -38,7 +28,7 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
   describe("Positive test case", () => {
     beforeEach(async () => {
       // Create a new issue before each positive test
-      issueId = await createNewIssueForTest();
+      issueId = await CommonHelper.createNewIssueForTest();
       // Store created issue ID for cleanup after tests
       createdIssueIds.push(issueId);
     });
@@ -46,7 +36,7 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
     it("PAA-001: Verify that user can upload a valid file", async () => {
       // Upload a single valid file
       const validFileName = "sample.pdf";
-      const filePath = getTestFilePath(validFileName);
+      const filePath = CommonHelper.getTestFilePath(validFileName);
       const responseData = await postRequest({
         endpoint: `${ENDPOINT_ADD_ATTACHMENT}/${issueId}/attachments`,
         payload: {
@@ -60,7 +50,7 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       expect(responseData.statusCode).toBe(STATUS_CODES.SUCCESS);
 
       // Validate response body schema
-      const isSchemaValid = isSchemaCorrect(
+      const isSchemaValid = CommonHelper.isSchemaCorrect(
         attachmentSchema,
         responseData.body
       );
@@ -69,15 +59,21 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       // Validate uploaded file name and size
       expect(responseData.body.length).toBe(1);
       expect(responseData.body[0].filename).toBe(validFileName);
-      const actualFileSize = getFileSize(filePath);
+      const actualFileSize = CommonHelper.getFileSize(filePath);
       expect(responseData.body[0].size).toBe(actualFileSize);
     });
 
     it("PAA-002: Verify that user can upload multiple files", async () => {
       // Upload multiple files
       const files: { name: string; path: string }[] = [
-        { name: "sample.pdf", path: getTestFilePath("sample.pdf") },
-        { name: "sample.doc", path: getTestFilePath("sample.doc") },
+        {
+          name: "sample.pdf",
+          path: CommonHelper.getTestFilePath("sample.pdf"),
+        },
+        {
+          name: "sample.doc",
+          path: CommonHelper.getTestFilePath("sample.doc"),
+        },
       ];
 
       const responseData = await postRequest({
@@ -93,7 +89,7 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       expect(responseData.statusCode).toBe(STATUS_CODES.SUCCESS);
 
       // Validate response body schema
-      const isSchemaValid = isSchemaCorrect(
+      const isSchemaValid = CommonHelper.isSchemaCorrect(
         attachmentSchema,
         responseData.body
       );
@@ -102,22 +98,27 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       // Verify uploaded files' names and size
       expect(responseData.body.length).toBe(files.length);
 
-      const extractResponseData = parseAttachmentResponse(responseData);
+      const extractResponseData =
+        CommonHelper.parseAttachmentResponse(responseData);
       const [pdfAttachment, docAttachment] = extractResponseData;
 
       expect(pdfAttachment?.filename).toBe(files[0]?.name);
-      expect(pdfAttachment?.size).toBe(getFileSize(files[0]!.path));
+      expect(pdfAttachment?.size).toBe(
+        CommonHelper.getFileSize(files[0]!.path)
+      );
 
       expect(docAttachment?.filename).toBe(files[1]?.name);
-      expect(docAttachment?.size).toBe(getFileSize(files[1]!.path));
+      expect(docAttachment?.size).toBe(
+        CommonHelper.getFileSize(files[1]!.path)
+      );
     });
 
     it("PAA-003: Verify that the user can upload a file with throttled bandwidth", async () => {
       // Upload a file using throttled stream to simulate slow network
       const throttledFileName = "1mb.pdf";
-      const filePath = getTestFilePath(throttledFileName);
+      const filePath = CommonHelper.getTestFilePath(throttledFileName);
       // Throttled stream to simulate slow network (50 KB/s)
-      const throttledStream = getThrottledReadStream(filePath, 50);
+      const throttledStream = CommonHelper.getThrottledReadStream(filePath, 50);
 
       const uploadStartTime = Date.now();
 
@@ -132,7 +133,7 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       expect(responseData.statusCode).toBe(STATUS_CODES.SUCCESS);
 
       // Validate response body schema
-      const isSchemaValid = isSchemaCorrect(
+      const isSchemaValid = CommonHelper.isSchemaCorrect(
         attachmentSchema,
         responseData.body
       );
@@ -140,10 +141,13 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
 
       // Verify uploaded files' names and size
       expect(responseData.body[0].filename).toBe(throttledFileName);
-      const actualFileSize = getFileSize(filePath);
+      const actualFileSize = CommonHelper.getFileSize(filePath);
       expect(responseData.body[0].size).toBe(actualFileSize);
 
-      const expectedDurationMs = getExpectedDuration(actualFileSize, 50);
+      const expectedDurationMs = CommonHelper.getExpectedDuration(
+        actualFileSize,
+        50
+      );
       expect(uploadDuration).toBeGreaterThanOrEqual(expectedDurationMs * 0.9);
     });
   });
@@ -151,9 +155,9 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
   describe("Negative test case", () => {
     it("PAA-004: Verify that user cannot upload a file to a non-existent issue", async () => {
       // Attempt to upload a file to a non-existent issue
-      const nonExistentIssueID = generateRandomID();
+      const nonExistentIssueID = CommonHelper.generateRandomID();
       const fileName = "sample.pdf";
-      const filePath = getTestFilePath(fileName);
+      const filePath = CommonHelper.getTestFilePath(fileName);
       const responseData = await postRequest({
         endpoint: `${ENDPOINT_ADD_ATTACHMENT}/${nonExistentIssueID}/attachments`,
         payload: {
@@ -176,11 +180,11 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
 
     it("PAA-005: Verify that user cannot upload a file larger than Jira’s maximum allowed size(8 MB)", async () => {
       // Create a new issue for testing
-      issueId = await createNewIssueForTest();
+      issueId = await CommonHelper.createNewIssueForTest();
 
       // Attempt to upload a file exceeding max size
       const largeFileName = "10mb.pdf";
-      const filePath = getTestFilePath(largeFileName);
+      const filePath = CommonHelper.getTestFilePath(largeFileName);
 
       const responseData = await postRequest({
         endpoint: `${ENDPOINT_ADD_ATTACHMENT}/${issueId}/attachments`,
@@ -198,7 +202,7 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       // Store created issue ID for cleanup after tests
       createdIssueIds.push(issueId);
 
-      const fileSize = getFileSize(filePath);
+      const fileSize = CommonHelper.getFileSize(filePath);
       // Check error message
       expect(responseData.text).toContain(
         ERROR_MESSAGES.ATTACHMENT_EXCEEDS_MAX_SIZE(fileSize, MAX_ALLOWED_SIZE)

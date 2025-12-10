@@ -6,11 +6,7 @@ import {
   INVALID_ISSUE_ID,
   STATUS_CODES,
 } from "../../common/constants";
-import {
-  generateRandomID,
-  getBasicAuthHeader,
-  isSchemaCorrect,
-} from "../../common/commonHelper";
+import { CommonHelper } from "../../common/commonHelper";
 import { issueGetSchema, issueGetSummarySchema } from "../../data/issue/schema";
 import { Issue } from "../../types/type";
 import { generateIssueWithRequiredFields } from "../../data/issue/payload";
@@ -22,7 +18,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
   let createdIssue: Response;
   let payload: Issue;
   let issueId: string;
-  const authToken = getBasicAuthHeader();
+  const authToken = CommonHelper.getBasicAuthHeader();
 
   // Create issue for testing
   beforeAll(async () => {
@@ -48,7 +44,10 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       expect(fetchedIssue.statusCode).toBe(STATUS_CODES.SUCCESS);
 
       // Validate response schema using AJV
-      const isSchemaValid = isSchemaCorrect(issueGetSchema, fetchedIssue.body);
+      const isSchemaValid = CommonHelper.isSchemaCorrect(
+        issueGetSchema,
+        fetchedIssue.body
+      );
       expect(isSchemaValid).toBe(true);
 
       // Validate system fields
@@ -80,7 +79,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       expect(fetchedIssue.statusCode).toBe(STATUS_CODES.SUCCESS);
 
       // Validate response schema using AJV
-      const isSchemaValid = isSchemaCorrect(
+      const isSchemaValid = CommonHelper.isSchemaCorrect(
         issueGetSummarySchema,
         fetchedIssue.body
       );
@@ -98,7 +97,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
 
   describe("Negative test cases", () => {
     it("GGI-003: Verify that user cannot retrieve an issue when the issue does not exist", async () => {
-      const randomIssueID = generateRandomID();
+      const randomIssueID = CommonHelper.generateRandomID();
       // Send a request get issue with random issue id
       const fetchedIssue = await getRequest({
         endpoint: `${ENDPOINT_GET_ISSUE}/${randomIssueID}`,

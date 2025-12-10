@@ -4,8 +4,10 @@ import {
   postRequest,
   putRequest,
 } from "../request/apiRequest";
-import { getBasicAuthHeader } from "./commonHelper";
 import { Issue } from "../types/type";
+import { CommonHelper } from "./commonHelper";
+
+const authToken = CommonHelper.getBasicAuthHeader();
 
 /**
  * This function uses the API to create a new issue in Jira.
@@ -17,7 +19,7 @@ export const createIssue = async (payload: Issue) => {
     return await postRequest({
       endpoint: "/rest/api/3/issue",
       payload,
-      auth: getBasicAuthHeader(),
+      auth: authToken,
     });
   } catch (error) {
     throw error;
@@ -33,7 +35,7 @@ export const getIssueById = async (issueId: string) => {
   try {
     const res = await getRequest({
       endpoint: `/rest/api/3/issue/${issueId}`,
-      auth: getBasicAuthHeader(),
+      auth: authToken,
     });
     return res;
   } catch (error) {
@@ -50,7 +52,7 @@ export const deleteIssueById = async (issueId: string) => {
   try {
     return await deleteRequest({
       endpoint: `/rest/api/3/issue/${issueId}`,
-      auth: getBasicAuthHeader(),
+      auth: authToken,
     });
   } catch (error) {
     throw error;
@@ -66,7 +68,7 @@ export const deleteIssuesByIds = async (issueIds: string[]) => {
     for (const id of issueIds) {
       await deleteRequest({
         endpoint: `/rest/api/3/issue/${id}`,
-        auth: getBasicAuthHeader(),
+        auth: authToken,
       });
     }
   } catch (error) {
@@ -88,7 +90,7 @@ export const assignIssue = async (issueId: string, accountId: string) => {
       payload: {
         accountId: accountId,
       },
-      auth: getBasicAuthHeader(),
+      auth: authToken,
     });
   } catch (error) {
     throw error;
@@ -108,7 +110,7 @@ export const addAttachment = async (issueId: string, filePath: string) => {
       payload: {
         files: [filePath],
       },
-      auth: getBasicAuthHeader(),
+      auth: authToken,
       headers: { "X-Atlassian-Token": "no-check" },
     });
   } catch (error) {
@@ -125,7 +127,7 @@ export const getAttachmentById = async (id: string) => {
   try {
     return await getRequest({
       endpoint: `/rest/api/3/attachment/${id}`,
-      auth: getBasicAuthHeader(),
+      auth: authToken,
     });
   } catch (error) {
     throw error;

@@ -4,8 +4,7 @@ import { ERROR_MESSAGES, STATUS_CODES } from "../../common/constants";
 import { issueSchema } from "../../data/issue/schema";
 import { deleteIssuesByIds, getIssueById } from "../../common/requestHelper";
 import { postRequest } from "../../request/apiRequest";
-import { getBasicAuthHeader, isSchemaCorrect } from "../../common/commonHelper";
-import faker from "faker";
+import { CommonHelper } from "../../common/commonHelper";
 import {
   generateIssueMissingSummary,
   generateIssueWithInvalidDueDate,
@@ -20,7 +19,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
   let createdIssue: Response;
   let fetchedIssue: Response;
   const createdIssueIds: string[] = [];
-  const authToken = getBasicAuthHeader();
+  const authToken = CommonHelper.getBasicAuthHeader();
 
   // Cleanup: delete created issues after testing
   afterAll(async () => {
@@ -44,7 +43,10 @@ describe("POST - v3/api/issue - Create an issue", () => {
       createdIssueIds.push(createdIssue.body.id);
 
       // Validate response body schema
-      const isSchemaValid = isSchemaCorrect(issueSchema, createdIssue.body);
+      const isSchemaValid = CommonHelper.isSchemaCorrect(
+        issueSchema,
+        createdIssue.body
+      );
       expect(isSchemaValid).toBe(true);
 
       // Retrieve created issue and verify data
@@ -80,7 +82,10 @@ describe("POST - v3/api/issue - Create an issue", () => {
       createdIssueIds.push(createdIssue.body.id);
 
       // Validate response body schema
-      const isSchemaValid = isSchemaCorrect(issueSchema, createdIssue.body);
+      const isSchemaValid = CommonHelper.isSchemaCorrect(
+        issueSchema,
+        createdIssue.body
+      );
       expect(isSchemaValid).toBe(true);
 
       // Retrieve created issue and verify data

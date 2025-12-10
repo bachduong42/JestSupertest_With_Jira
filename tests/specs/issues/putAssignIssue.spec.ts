@@ -13,10 +13,11 @@ import {
   ERROR_MESSAGES,
   STATUS_CODES,
 } from "../../common/constants";
-import {
-  generateAccountId,
-  getBasicAuthHeader,
-} from "../../common/commonHelper";
+// import {
+//   generateAccountId,
+//   getBasicAuthHeader,
+// } from "../../common/commonHelper";
+import { CommonHelper } from "../../common/commonHelper";
 import faker from "faker";
 import { generateIssueWithRequiredFields } from "../../data/issue/payload";
 
@@ -29,7 +30,7 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
   let payload: Issue;
   let issueId: string;
   const createdIssueIds: string[] = [];
-  const authToken = getBasicAuthHeader();
+  const authToken = CommonHelper.getBasicAuthHeader();
   const validAccountId = globalConfig.accountId;
 
   beforeEach(async () => {
@@ -98,7 +99,7 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
 
   describe("Negative test cases", () => {
     it("PAI-003: Verify that user cannot update the assignee when the user is not found", async () => {
-      const invalidAccountUser = generateAccountId();
+      const invalidAccountUser = CommonHelper.generateAccountId();
 
       //Send API request to assign the issue with invalid account user
       const response = await putRequest({
