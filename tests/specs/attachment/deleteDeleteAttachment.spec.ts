@@ -10,6 +10,7 @@ import {
   ERROR_MESSAGES,
   PERFORMANCE_THRESHOLDS,
   STATUS_CODES,
+  TEST_FILE_PATHS,
 } from "../../common/constants";
 import { CommonHelper } from "../../common/commonHelper";
 
@@ -22,17 +23,13 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
   let attachmentId: string;
   const authToken = CommonHelper.getBasicAuthHeader();
   const createdIssueIds: string[] = [];
-
-  const files: { name: string; path: string }[] = [
-    { name: "sample.pdf", path: CommonHelper.getTestFilePath("sample.pdf") },
-    { name: "sample.doc", path: CommonHelper.getTestFilePath("sample.doc") },
-  ];
+  const filePath = TEST_FILE_PATHS.VALID_PDF;
 
   //Helper: create issue + upload file + get attachmentId
   beforeEach(async () => {
     issueId = await CommonHelper.createNewIssueForTest();
     createdIssueIds.push(issueId);
-    attachmentRes = await addAttachment(issueId, files[0]!.path);
+    attachmentRes = await addAttachment(issueId, filePath);
     attachmentId = attachmentRes.body[0].id;
   });
 

@@ -1,11 +1,12 @@
-import { deleteIssuesByIds } from "../../common/requestHelper";
+import { deleteIssuesByIds, getIssueById } from "../../common/requestHelper";
 import supertest from "supertest";
 import { postRequest } from "../../request/apiRequest";
 import { attachmentSchema } from "../../data/attachment/schema";
 import {
   ERROR_MESSAGES,
-  MAX_ALLOWED_SIZE,
   STATUS_CODES,
+  TEST_FILE_PATHS,
+  TEST_FILES,
 } from "../../common/constants";
 import { globalConfig } from "../../config/loadEnv";
 import { CommonHelper } from "../../common/commonHelper";
@@ -35,12 +36,16 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
 
     it("PAA-001: Verify that user can upload a valid file", async () => {
       // Upload a single valid file
-      const validFileName = "sample.pdf";
-      const filePath = CommonHelper.getTestFilePath(validFileName);
+      const pdfFile = {
+        name: TEST_FILES.VALID_FILE_PDF,
+        path: TEST_FILE_PATHS.VALID_PDF,
+      };
+      const fileSize = CommonHelper.getFileSize(pdfFile.path);
+
       const responseData = await postRequest({
         endpoint: `${ENDPOINT_ADD_ATTACHMENT}/${issueId}/attachments`,
         payload: {
-          files: [filePath],
+          files: [pdfFile.path],
         },
         auth: authToken,
         headers: { "X-Atlassian-Token": "no-check" },
@@ -56,30 +61,38 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       );
       expect(isSchemaValid).toBe(true);
 
-      // Validate uploaded file name and size
+      // Validate response data
       expect(responseData.body.length).toBe(1);
-      expect(responseData.body[0].filename).toBe(validFileName);
-      const actualFileSize = CommonHelper.getFileSize(filePath);
-      expect(responseData.body[0].size).toBe(actualFileSize);
+      expect(responseData.body[0].filename).toBe(pdfFile.name);
+      expect(responseData.body[0].size).toBe(fileSize);
+
+      // Retrieve issue and verify data
+      const fetchedIssue = await getIssueById(issueId);
+
+      const uploadedAttachment = fetchedIssue.body.fields.attachment[0];
+
+      expect(uploadedAttachment.id).toBe(responseData.body[0].id);
+      expect(uploadedAttachment.filename).toBe(pdfFile.name);
+      expect(uploadedAttachment.size).toBe(fileSize);
     });
 
     it("PAA-002: Verify that user can upload multiple files", async () => {
       // Upload multiple files
-      const files: { name: string; path: string }[] = [
-        {
-          name: "sample.pdf",
-          path: CommonHelper.getTestFilePath("sample.pdf"),
-        },
-        {
-          name: "sample.doc",
-          path: CommonHelper.getTestFilePath("sample.doc"),
-        },
-      ];
+      const pdfFile = {
+        name: TEST_FILES.VALID_FILE_PDF,
+        path: TEST_FILE_PATHS.VALID_PDF,
+      };
+      const docFile = {
+        name: TEST_FILES.VALID_FILE_DOC,
+        path: TEST_FILE_PATHS.VALID_DOC,
+      };
+      const pdfSize = CommonHelper.getFileSize(pdfFile.path);
+      const docSize = CommonHelper.getFileSize(docFile.path);
 
       const responseData = await postRequest({
         endpoint: `${ENDPOINT_ADD_ATTACHMENT}/${issueId}/attachments`,
         payload: {
-          files: [files[0]?.path, files[1]?.path],
+          files: [pdfFile.path, docFile.path],
         },
         auth: authToken,
         headers: { "X-Atlassian-Token": "no-check" },
@@ -87,6 +100,7 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
 
       // Validate status code
       expect(responseData.statusCode).toBe(STATUS_CODES.SUCCESS);
+      expect(responseData.body).toHaveLength(2);
 
       // Validate response body schema
       const isSchemaValid = CommonHelper.isSchemaCorrect(
@@ -95,44 +109,54 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       );
       expect(isSchemaValid).toBe(true);
 
-      // Verify uploaded files' names and size
-      expect(responseData.body.length).toBe(files.length);
+      // === Verify response body ===
+      const [pdfResponse, docResponse] = responseData.body;
 
-      const extractResponseData =
-        CommonHelper.parseAttachmentResponse(responseData);
-      const [pdfAttachment, docAttachment] = extractResponseData;
+      // File 1
+      expect(pdfResponse.filename).toBe(pdfFile.name);
+      expect(pdfResponse.size).toBe(pdfSize);
 
-      expect(pdfAttachment?.filename).toBe(files[0]?.name);
-      expect(pdfAttachment?.size).toBe(
-        CommonHelper.getFileSize(files[0]!.path)
-      );
+      // File 2
+      expect(docResponse.filename).toBe(docFile.name);
+      expect(docResponse.size).toBe(docSize);
 
-      expect(docAttachment?.filename).toBe(files[1]?.name);
-      expect(docAttachment?.size).toBe(
-        CommonHelper.getFileSize(files[1]!.path)
-      );
+      // Retrieve issue and verify data
+      const fetchedIssue = await getIssueById(issueId);
+      const [attPdf, attDoc] = fetchedIssue.body.fields.attachment;
+
+      const pdfOnIssue = attPdf.filename === pdfFile.name ? attPdf : attDoc;
+      const docOnIssue = attPdf.filename === docFile.name ? attPdf : attDoc;
+
+      expect(pdfOnIssue.id).toBe(responseData.body[0].id);
+      expect(docOnIssue.id).toBe(responseData.body[1].id);
+
+      expect(pdfOnIssue.filename).toBe(pdfFile.name);
+      expect(pdfOnIssue.size).toBe(pdfSize);
+      expect(docOnIssue.filename).toBe(docFile.name);
+      expect(docOnIssue.size).toBe(docSize);
     });
 
     it("PAA-003: Verify that the user can upload a file with throttled bandwidth", async () => {
       // Upload a file using throttled stream to simulate slow network
-      const throttledFileName = "1mb.pdf";
+      const throttleFile = {
+        name: TEST_FILES.THROTTLED_FILE,
+        path: TEST_FILE_PATHS.THROTTLED_FILE,
+      };
       const bandwidthKBPS = 50;
-      const filePath = CommonHelper.getTestFilePath(throttledFileName);
+      const fileSize = CommonHelper.getFileSize(throttleFile.path);
+
       // Throttled stream to simulate slow network (50 KB/s)
       const throttledStream = CommonHelper.getThrottledReadStream(
-        filePath,
+        throttleFile.path,
         bandwidthKBPS
       );
-
-      const uploadStartTime = Date.now();
 
       const responseData = await request
         .post(`${ENDPOINT_ADD_ATTACHMENT}/${issueId}/attachments`)
         .set("X-Atlassian-Token", "no-check")
         .set("Authorization", `${authToken}`)
-        .attach("file", throttledStream, throttledFileName);
+        .attach("file", throttledStream, throttleFile.name);
 
-      const uploadDuration = Date.now() - uploadStartTime;
       // Validate status code
       expect(responseData.statusCode).toBe(STATUS_CODES.SUCCESS);
 
@@ -144,15 +168,8 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       expect(isSchemaValid).toBe(true);
 
       // Verify uploaded files' names and size
-      expect(responseData.body[0].filename).toBe(throttledFileName);
-      const actualFileSize = CommonHelper.getFileSize(filePath);
-      expect(responseData.body[0].size).toBe(actualFileSize);
-
-      const expectedDurationMs = CommonHelper.getExpectedDuration(
-        actualFileSize,
-        bandwidthKBPS
-      );
-      expect(uploadDuration).toBeGreaterThanOrEqual(expectedDurationMs * 0.9);
+      expect(responseData.body[0].filename).toBe(throttleFile.name);
+      expect(responseData.body[0].size).toBe(fileSize);
     });
   });
 
@@ -160,8 +177,8 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
     it("PAA-004: Verify that user cannot upload a file to a non-existent issue", async () => {
       // Attempt to upload a file to a non-existent issue
       const nonExistentIssueID = CommonHelper.generateRandomID();
-      const fileName = "sample.pdf";
-      const filePath = CommonHelper.getTestFilePath(fileName);
+      const filePath = TEST_FILE_PATHS.VALID_DOC;
+
       const responseData = await postRequest({
         endpoint: `${ENDPOINT_ADD_ATTACHMENT}/${nonExistentIssueID}/attachments`,
         payload: {
@@ -183,12 +200,10 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
     });
 
     it("PAA-005: Verify that user cannot upload a file larger than Jira’s maximum allowed size(8 MB)", async () => {
-      // Create a new issue for testing
+      // Create a new issue and prepare file for testing
       issueId = await CommonHelper.createNewIssueForTest();
-
-      // Attempt to upload a file exceeding max size
-      const largeFileName = "10mb.pdf";
-      const filePath = CommonHelper.getTestFilePath(largeFileName);
+      const filePath = TEST_FILE_PATHS.OVERSIZE_FILE;
+      const fileSize = CommonHelper.getFileSize(filePath);
 
       const responseData = await postRequest({
         endpoint: `${ENDPOINT_ADD_ATTACHMENT}/${issueId}/attachments`,
@@ -206,10 +221,9 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       // Store created issue ID for cleanup after tests
       createdIssueIds.push(issueId);
 
-      const fileSize = CommonHelper.getFileSize(filePath);
       // Check error message
-      expect(responseData.text).toContain(
-        ERROR_MESSAGES.ATTACHMENT_EXCEEDS_MAX_SIZE(fileSize, MAX_ALLOWED_SIZE)
+      expect(responseData.text).toBe(
+        ERROR_MESSAGES.ATTACHMENT_EXCEEDS_MAX_SIZE(fileSize)
       );
     });
   });

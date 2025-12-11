@@ -6,7 +6,6 @@ import {
 } from "../request/apiRequest";
 import { Issue } from "../types/type";
 import { CommonHelper } from "./commonHelper";
-import { logger } from "./logger";
 
 const authToken = CommonHelper.getBasicAuthHeader();
 
@@ -39,10 +38,6 @@ export const getIssueById = async (issueId: string) => {
       endpoint: `/rest/api/3/issue/${issueId}`,
       auth: authToken,
     });
-
-    if (res.status >= 400) {
-      logger.error(`API Error: ${res.status}`);
-    }
     return res;
   } catch (error) {
     throw error;

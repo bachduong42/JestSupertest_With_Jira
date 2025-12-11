@@ -7,8 +7,6 @@ import { PassThrough } from "stream";
 import { Throttle } from "stream-throttle";
 import path from "path";
 import { createIssue } from "./requestHelper";
-import { Attachment } from "../types/type";
-import { Response } from "supertest";
 import { generateIssueWithRequiredFields } from "../data/issue/payload";
 export class CommonHelper {
   /**
@@ -97,30 +95,5 @@ export class CommonHelper {
     const payload = generateIssueWithRequiredFields();
     const issue = await createIssue(payload);
     return issue.body.id;
-  }
-
-  /**
-   * Parse Jira attachment upload response and return essential fields only.
-   * @param response Supertest response object from the attachment API.
-   * @returns Array of simplified attachment info { id, filename, size }.
-   */
-  static parseAttachmentResponse = (response: Response): Attachment[] => {
-    const body = response?.body;
-    return body.map((item: Attachment) => ({
-      id: item.id,
-      filename: item.filename,
-      size: item.size,
-    }));
-  };
-
-  /**
-   * Compute the expected upload duration (in milliseconds)
-   * @param fileSizeBytes - Total size of the file in bytes.
-   * @param rateKBps - Upload speed limit in KB/s used during throttling.
-   * @returns Expected duration in milliseconds for the upload to complete.
-   */
-  static getExpectedDuration(fileSizeBytes: number, rateKBps: number) {
-    const uploadSpeed = rateKBps * 1024;
-    return (fileSizeBytes / uploadSpeed) * 1000;
   }
 }
