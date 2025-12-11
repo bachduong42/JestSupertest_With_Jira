@@ -16,44 +16,41 @@ This project implements a custom, scalable API testing framework using Jest and 
 ```sh
 project-root/
 ├── tests/
-│   ├── common/
-│   │   ├── commonHelper.ts       # Shared helper function
-│   │   ├── requestHelper.ts      # Wrapper reusable cho request
-│   │   ├── constants.ts          # Endpoint, status code, reusable constants
-│   │   └── enums.ts              # HTTP methods, environment enums
+│   ├── common/             # Shared helpers, constants, enums
+│   │   ├── commonHelper.ts
+│   │   ├── requestHelper.ts
+│   │   ├── logger.ts
+│   │   ├── constants.ts
+│   │   └── enums.ts
 │   │
 │   ├── config/
-│   │   └── loadEnv.ts            # Load .env.bug or .env.epic based on TEST_ENV
+│   │   └── loadEnv.ts      # Load environment variables
 │   │
 │   ├── data/
 │   │   ├── issue/
-│   │   │   ├── payload.ts        # Payload generator
-│   │   │   └── schema.ts         # JSON schema validation
+│   │   │   ├── payload.ts
+│   │   │   └── schema.ts
 │   │   └── attachment/
-│   │       └── schema.ts         # JSON schema validation
+│   │       └── schema.ts
 │   │
 │   ├── request/
-│   │   └── apiRequest.ts         # Supertest wrapper
+│   │   └── apiRequest.ts   # API request wrapper
 │   │
 │   ├── types/
-│   │   ├── types.ts              # TypeScript type definitions
-│   │   └── streamThrottles.d.ts  # Types for stream throttling
+│   │   ├── types.ts        # TypeScript types
+│   │   └── streamThrottles.d.ts
 │   │
-│   ├── specs/
-│   │   ├── issues/
-│   │   │   ├── postCreateIssue.spec.ts
-│   │   │   ├── getRetrieveIssue.spec.ts
-│   │   │   └── putAssignIssue.spec.ts
-│   │   └── attachments/
-│   │       ├── postAddAttachment.spec.ts
-│   │       └── deleteAttachment.spec.ts
-│   │
-│   └── reports/
-│       └── .gitkeep              # Keep folders empty in Git
-│
-├── jest.config.ts                # Jest + ts-jest config + HTML reporter
-├── .env.bug                      # Environment variables cho bug
-├── .env.epic                     # Environment variables cho epic
+│   ├── specs/              # Test cases
+│       ├── issues/
+│       │   ├── postCreateIssue.spec.ts
+│       │   ├── getRetrieveIssue.spec.ts
+│       │   └── putAssignIssue.spec.ts
+│       └── attachments/
+│           ├── postAddAttachment.spec.ts
+│           └── deleteAttachment.spec.ts
+├── jest.config.ts          # Jest + ts-jest config + HTML reporter
+├── .env.bug                # Environment variables for bug tests
+├── .env.epic               # Environment variables for epic tests
 ├── package.json
 ├── tsconfig.json
 ├── .gitignore
