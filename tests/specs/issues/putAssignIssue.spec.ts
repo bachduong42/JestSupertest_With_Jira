@@ -55,17 +55,16 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
 
       // Validate status code
       expect(response.statusCode).toBe(STATUS_CODES.NO_CONTENT);
+
+      // Validate response body
       expect(response.body).toEqual(EMPTY_VALUE);
 
       // Retrieve issue and verify data
       fetchedIssue = await getIssueById(issueId);
-
       expect(fetchedIssue.body.id).toBe(issueId);
       expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
-      expect(fetchedIssue.body.fields.assignee.accountId).toEqual(
-        validAccountId
-      );
+      expect(fetchedIssue.body.fields.assignee.accountId).toBe(validAccountId);
     });
 
     it("PAI-002: Verify that user can unassign an issue successfully", async () => {
@@ -83,11 +82,12 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
 
       // Validate status code
       expect(response.statusCode).toBe(STATUS_CODES.NO_CONTENT);
+
+      // Validate response body
       expect(response.body).toEqual(EMPTY_VALUE);
 
       // Retrieve the issue and verify it is unassigned
       fetchedIssue = await getIssueById(issueId);
-
       expect(fetchedIssue.body.id).toBe(issueId);
       expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
@@ -113,20 +113,20 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
 
       // Check error message
       expect(response.body).toHaveProperty("errorMessages");
-      expect(response.body.errorMessages.length).toEqual(1);
+      expect(response.body.errorMessages).toHaveLength(1);
       expect(response.body.errorMessages[0]).toBe(
         ERROR_MESSAGES.NO_PERMISSION_ASSIGN_ISSUE
       );
     });
 
     it("PAI-004: Verify that user cannot update the assignee when accountId is empty", async () => {
-      const invalidAccountUser = EMPTY_VALUE;
+      const emptyAccountId = EMPTY_VALUE;
 
       //Send API request to assign the issue with invalid account user
       const response = await putRequest({
         endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${issueId}/assignee`,
         payload: {
-          accountId: invalidAccountUser,
+          accountId: emptyAccountId,
         },
         auth: authToken,
       });
@@ -136,17 +136,18 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
 
       // Check error message
       expect(response.body).toHaveProperty("errorMessages");
-      expect(response.body.errorMessages.length).toEqual(1);
-      expect(response.body.errorMessages[0]).toEqual(
+      expect(response.body.errorMessages).toHaveLength(1);
+      expect(response.body.errorMessages[0]).toBe(
         ERROR_MESSAGES.NO_PERMISSION_ASSIGN_ISSUE
       );
     });
 
     it("PAI-005: Verify that updating the assignee fails when using a field other than accountId", async () => {
+      const name = faker.name.firstName();
       const response = await putRequest({
         endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${issueId}/assignee`,
         payload: {
-          name: faker.name.firstName(),
+          name: name,
         },
         auth: authToken,
       });
@@ -156,8 +157,8 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
 
       // Check error message
       expect(response.body).toHaveProperty("errorMessages");
-      expect(response.body.errorMessages.length).toEqual(1);
-      expect(response.body.errorMessages[0]).toEqual(
+      expect(response.body.errorMessages).toHaveLength(1);
+      expect(response.body.errorMessages[0]).toBe(
         ERROR_MESSAGES.ACCOUNT_ID_ONLY_IN_GDPR_MODE
       );
     });
@@ -175,7 +176,7 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
 
       // Check error message
       expect(response.body).toHaveProperty("errorMessages");
-      expect(response.body.errorMessages.length).toEqual(1);
+      expect(response.body.errorMessages).toHaveLength(1);
       expect(response.body.errorMessages[0]).toBe(
         ERROR_MESSAGES.NO_PERMISSION_GET_ISSUE
       );

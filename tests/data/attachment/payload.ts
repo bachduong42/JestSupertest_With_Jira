@@ -15,7 +15,7 @@ export const testFilePath = {
 /**
  * Predefined list of valid files for multi-file upload test cases.
  */
-export const testFileMultiple = [
+export const testMultipleFiles = [
   CommonHelper.getFilePathFromName(TEST_FILES.VALID_FILE_PDF),
   CommonHelper.getFilePathFromName(TEST_FILES.VALID_FILE_DOC),
 ];

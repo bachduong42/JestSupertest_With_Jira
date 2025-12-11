@@ -138,7 +138,7 @@ export const getAttachmentById = async (id: string) => {
 /**
  * Delete an attachment by its ID.
  * @param {string} id - The ID of the attachment to delete.
- * @returns {Promise<Response>} The response from the DELETE request.
+ * @returns The response from the DELETE request.
  */
 export const deleteAttachmentById = async (id: string) => {
   try {

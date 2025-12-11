@@ -17,4 +17,5 @@ export const globalConfig = {
     username: process.env.USER_EMAIL as string,
     token: process.env.TOKEN as string,
   },
+  debug: process.env.DEBUG === "true",
 };

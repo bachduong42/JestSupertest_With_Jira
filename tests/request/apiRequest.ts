@@ -26,8 +26,6 @@ export const apiRequest = async ({
   try {
     let req = supertest(globalConfig.baseUrl)[method](endpoint);
 
-    const hasFiles = payload && Array.isArray(payload.files);
-
     // Set Authorization header if provided
     if (auth) {
       req = req.set("Authorization", auth);
@@ -36,6 +34,8 @@ export const apiRequest = async ({
     if (headers) {
       Object.entries(headers).forEach(([k, v]) => req.set(k, v));
     }
+
+    const hasFiles = payload && Array.isArray(payload.files);
 
     if (!hasFiles) {
       // Set Content-Type for JSON payloads

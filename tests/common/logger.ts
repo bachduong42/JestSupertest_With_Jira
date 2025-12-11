@@ -1,6 +1,7 @@
+import { globalConfig } from "../config/loadEnv";
 import { LogLevel } from "./enums";
 
-const isDebug = process.env.DEBUG === "true";
+const isDebug = globalConfig.debug;
 
 export const logger = {
   info: (message: string, data?: any) => {

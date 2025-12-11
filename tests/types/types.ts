@@ -43,3 +43,5 @@ export interface Attachment {
   };
   [key: string]: unknown;
 }
+
+export type OptionalFields = Partial<Issue["fields"]>;

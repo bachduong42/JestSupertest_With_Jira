@@ -1,9 +1,7 @@
-import type { Issue } from "../../types/types";
+import type { Issue, OptionalFields } from "../../types/types";
 import faker from "faker";
 import { globalConfig } from "../../config/loadEnv";
 import { INVALID_DUE_DATE_FORMAT } from "../../common/constants";
-
-type OptionalFields = Partial<Issue["fields"]>;
 
 /**
  * Generate a base issue payload with required fields and allows adding optional fields.

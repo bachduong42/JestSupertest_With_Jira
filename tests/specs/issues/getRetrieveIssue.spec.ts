@@ -42,7 +42,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       });
 
       // Validate status code
-      expect(fetchedIssue.statusCode).toBe(STATUS_CODES.SUCCESS);
+      expect(fetchedIssue.statusCode).toBe(STATUS_CODES.OK);
 
       // Validate response schema using AJV
       const isSchemaValid = CommonHelper.isSchemaCorrect(
@@ -51,17 +51,14 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       );
       expect(isSchemaValid).toBe(true);
 
-      // Validate system fields
-      expect(fetchedIssue.body.id).toBe(issueId);
-      expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
-      expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
-
-      // Validate input fields
-      expect(fetchedIssue.body.fields.summary).toBe(payload.fields.summary);
-      expect(fetchedIssue.body.fields.project.id).toBe(
-        payload.fields.project.id
-      );
-      expect(fetchedIssue.body.fields.issuetype.id).toBe(
+      // Validate response data
+      const actualFields = fetchedIssue.body;
+      expect(actualFields.id).toBe(issueId);
+      expect(actualFields.key).toBe(createdIssue.body.key);
+      expect(actualFields.self).toBe(createdIssue.body.self);
+      expect(actualFields.fields.summary).toBe(payload.fields.summary);
+      expect(actualFields.fields.project.id).toBe(payload.fields.project.id);
+      expect(actualFields.fields.issuetype.id).toBe(
         payload.fields.issuetype.id
       );
     });
@@ -77,7 +74,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       });
 
       // Validate status code
-      expect(fetchedIssue.statusCode).toBe(STATUS_CODES.SUCCESS);
+      expect(fetchedIssue.statusCode).toBe(STATUS_CODES.OK);
 
       // Validate response schema using AJV
       const isSchemaValid = CommonHelper.isSchemaCorrect(
@@ -86,12 +83,10 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       );
       expect(isSchemaValid).toBe(true);
 
-      // Validate system fields
+      //  Validate response data
       expect(fetchedIssue.body.id).toBe(issueId);
       expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
-
-      // Validate input fields
       expect(fetchedIssue.body.fields).toEqual({
         summary: payload.fields.summary,
       });
@@ -112,7 +107,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
 
       // Check error message
       expect(fetchedIssue.body).toHaveProperty("errorMessages");
-      expect(fetchedIssue.body.errorMessages.length).toEqual(1);
+      expect(fetchedIssue.body.errorMessages).toHaveLength(1);
       expect(fetchedIssue.body.errorMessages[0]).toBe(
         ERROR_MESSAGES.NO_PERMISSION_GET_ISSUE
       );
@@ -131,7 +126,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
 
       // Check error message
       expect(fetchedIssue.body).toHaveProperty("errorMessages");
-      expect(fetchedIssue.body.errorMessages.length).toEqual(1);
+      expect(fetchedIssue.body.errorMessages).toHaveLength(1);
       expect(fetchedIssue.body.errorMessages[0]).toBe(
         ERROR_MESSAGES.NO_PERMISSION_GET_ISSUE
       );
@@ -148,7 +143,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
 
       // Check error message
       expect(fetchedIssue.body).toHaveProperty("errorMessages");
-      expect(fetchedIssue.body.errorMessages.length).toEqual(1);
+      expect(fetchedIssue.body.errorMessages).toHaveLength(1);
       expect(fetchedIssue.body.errorMessages[0]).toBe(
         ERROR_MESSAGES.NO_PERMISSION_GET_ISSUE
       );

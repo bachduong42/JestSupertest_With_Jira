@@ -52,21 +52,17 @@ describe("POST - v3/api/issue - Create an issue", () => {
       fetchedIssue = await getIssueById(createdIssue.body.id);
 
       const expectedFields = validRequiredPayload.fields;
-      expect(fetchedIssue.body.id).toBe(createdIssue.body.id);
-      expect(fetchedIssue.body.key).toBe(createdIssue.body.key);
-      expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
-      expect(fetchedIssue.body.fields.summary).toBe(expectedFields.summary);
-      expect(fetchedIssue.body.fields.project.id).toBe(
-        expectedFields.project.id
-      );
-      expect(fetchedIssue.body.fields.issuetype.id).toBe(
-        expectedFields.issuetype.id
-      );
+      const actualField = fetchedIssue.body;
+      expect(actualField.id).toBe(createdIssue.body.id);
+      expect(actualField.key).toBe(createdIssue.body.key);
+      expect(actualField.self).toBe(createdIssue.body.self);
+      expect(actualField.fields.summary).toBe(expectedFields.summary);
+      expect(actualField.fields.project.id).toBe(expectedFields.project.id);
+      expect(actualField.fields.issuetype.id).toBe(expectedFields.issuetype.id);
     });
 
     it("PCI-002: Verify that user can create a new issue with valid required and optional fields (description, duedate) ", async () => {
       const validRequiredAndOptionalPayload = generateIssueWithOptionalFields();
-
       //  Send request to create a new issue
       createdIssue = await postRequest({
         endpoint: ENDPOINT_CREATE_ISSUE,
@@ -98,8 +94,8 @@ describe("POST - v3/api/issue - Create an issue", () => {
       expect(actualField.fields.summary).toBe(expectedFields.summary);
       expect(actualField.fields.project.id).toBe(expectedFields.project.id);
       expect(actualField.fields.issuetype.id).toBe(expectedFields.issuetype.id);
-      expect(actualField.fields.description.content[0]).toEqual(
-        expectedFields.description?.content[0]
+      expect(actualField.fields.description).toEqual(
+        expectedFields.description
       );
       expect(actualField.fields.duedate).toBe(expectedFields.duedate);
     });
@@ -121,7 +117,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
       // Check error message
       expect(createdIssue.body).toHaveProperty("errors");
       expect(createdIssue.body.errors).toHaveProperty("summary");
-      expect(createdIssue.body.errors.summary).toEqual(
+      expect(createdIssue.body.errors.summary).toBe(
         ERROR_MESSAGES.MISSING_SUMMARY
       );
     });
@@ -141,7 +137,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
       // Check error message
       expect(createdIssue.body).toHaveProperty("errors");
       expect(createdIssue.body.errors).toHaveProperty("duedate");
-      expect(createdIssue.body.errors.duedate).toEqual(
+      expect(createdIssue.body.errors.duedate).toBe(
         ERROR_MESSAGES.INVALID_FORMAT_DUEDATE
       );
     });
@@ -159,7 +155,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
 
       // Check error message
       expect(createdIssue.body).toHaveProperty("errorMessages");
-      expect(createdIssue.body.errorMessages.length).toEqual(1);
+      expect(createdIssue.body.errorMessages).toHaveLength(1);
       expect(createdIssue.body.errorMessages[0]).toBe(
         ERROR_MESSAGES.NO_PERMISSION_CREATE_ISSUE
       );
