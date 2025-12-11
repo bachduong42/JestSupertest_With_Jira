@@ -1,7 +1,7 @@
-import type { Issue } from "../../types/type";
+import type { Issue } from "../../types/types";
 import faker from "faker";
 import { globalConfig } from "../../config/loadEnv";
-import { INVALID_ISSUE_ID } from "../../common/constants";
+import { INVALID_DUE_DATE_FORMAT } from "../../common/constants";
 
 type OptionalFields = Partial<Issue["fields"]>;
 
@@ -55,7 +55,7 @@ export const generateIssueWithOptionalFields = (): Issue => {
  */
 export const generateIssueWithInvalidDueDate = (): Issue => {
   return generateIssue({
-    duedate: INVALID_ISSUE_ID,
+    duedate: INVALID_DUE_DATE_FORMAT,
   });
 };
 

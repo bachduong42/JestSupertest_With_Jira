@@ -5,12 +5,13 @@ import {
   deleteIssuesByIds,
   getIssueById,
 } from "../../common/requestHelper";
-import { Issue } from "../../types/type";
+import { Issue } from "../../types/types";
 import { putRequest } from "../../request/apiRequest";
 import { globalConfig } from "../../config/loadEnv";
 import {
   EMPTY_VALUE,
   ERROR_MESSAGES,
+  INVALID_ACCOUNT_ID,
   STATUS_CODES,
 } from "../../common/constants";
 import { CommonHelper } from "../../common/commonHelper";
@@ -36,9 +37,10 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
     createdIssueIds.push(issueId);
   });
 
+  // Extended timeout: Jira delete API is slow and may exceed 5s default.
   afterAll(async () => {
     await deleteIssuesByIds(createdIssueIds);
-  });
+  }, 20000);
 
   describe("Positive test cases ", () => {
     it("PAI-001: Verify that user can update the assignee of an issue with a valid user ID", async () => {
@@ -53,7 +55,7 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
 
       // Validate status code
       expect(response.statusCode).toBe(STATUS_CODES.NO_CONTENT);
-      expect(response.body).toEqual("");
+      expect(response.body).toEqual(EMPTY_VALUE);
 
       // Retrieve issue and verify data
       fetchedIssue = await getIssueById(issueId);
@@ -81,7 +83,7 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
 
       // Validate status code
       expect(response.statusCode).toBe(STATUS_CODES.NO_CONTENT);
-      expect(response.body).toEqual("");
+      expect(response.body).toEqual(EMPTY_VALUE);
 
       // Retrieve the issue and verify it is unassigned
       fetchedIssue = await getIssueById(issueId);
@@ -95,7 +97,7 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
 
   describe("Negative test cases", () => {
     it("PAI-003: Verify that user cannot update the assignee when the user is not found", async () => {
-      const invalidAccountUser = CommonHelper.generateAccountId();
+      const invalidAccountUser = INVALID_ACCOUNT_ID;
 
       //Send API request to assign the issue with invalid account user
       const response = await putRequest({

@@ -1,5 +1,3 @@
-import { CommonHelper } from "./commonHelper";
-
 export const STATUS_CODES = {
   SUCCESS: 200,
   CREATED: 201,
@@ -31,39 +29,20 @@ export const ERROR_MESSAGES = {
     `You do not have permission to delete attachment with id: ${attachmentId}`,
 };
 
-export const INVALID_ISSUE_ID = "invalid-id";
+export const INVALID_ISSUE_ID_FORMAT = "invalid-id";
+export const INVALID_DUE_DATE_FORMAT = "Duedate is invalid";
+export const INVALID_ACCOUNT_ID = "215659889";
+export const NON_EXISTING_ISSUE_ID = "00000";
+export const NON_EXISTING_ATTACHMENT_ID = "00000";
 export const EMPTY_VALUE = "";
 export const MAX_ALLOWED_SIZE = 8388608;
 export const PERFORMANCE_THRESHOLDS = {
   DELETE_ATTACHMENT: 1000,
 };
 
-const TEST_FILES = {
+export const TEST_FILES = {
   VALID_FILE_PDF: "sample.pdf",
   VALID_FILE_DOC: "sample.doc",
   THROTTLED_FILE: "1mb.pdf",
   OVERSIZE_FILE: "10mb.pdf",
-};
-
-export const TEST_FILE_SINGLE = {
-  get VALID_PDF() {
-    return CommonHelper.getTestFilePath(TEST_FILES.VALID_FILE_PDF);
-  },
-  get VALID_DOC() {
-    return CommonHelper.getTestFilePath(TEST_FILES.VALID_FILE_DOC);
-  },
-  get THROTTLED_FILE() {
-    return CommonHelper.getTestFilePath(TEST_FILES.THROTTLED_FILE);
-  },
-  get OVERSIZE_FILE() {
-    return CommonHelper.getTestFilePath(TEST_FILES.OVERSIZE_FILE);
-  },
-};
-export const TEST_FILE_MULTIPLE = {
-  get VALID_FILES() {
-    return [
-      CommonHelper.getTestFilePath(TEST_FILES.VALID_FILE_PDF),
-      CommonHelper.getTestFilePath(TEST_FILES.VALID_FILE_DOC),
-    ];
-  },
 };

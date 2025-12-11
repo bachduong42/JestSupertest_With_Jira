@@ -23,7 +23,7 @@ project-root/
 │   │   └── enums.ts              # HTTP methods, environment enums
 │   │
 │   ├── config/
-│   │   └── loadEnv.ts            # Load .env.bug hoặc .env.epic dựa trên TEST_ENV
+│   │   └── loadEnv.ts            # Load .env.bug or .env.epic based on TEST_ENV
 │   │
 │   ├── data/
 │   │   ├── issue/
@@ -116,7 +116,7 @@ npm run test deleteDeleteAttachment
 5. View test reports
 
 ```sh
-start tests/reports/report.html
+start reports/report.html
 ```
 
 ## 🛠 Technology Stack

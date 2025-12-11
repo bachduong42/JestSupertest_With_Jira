@@ -1,6 +1,5 @@
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
-import faker from "faker";
 import { globalConfig } from "../config/loadEnv";
 import fs from "fs";
 import { PassThrough } from "stream";
@@ -8,7 +7,8 @@ import { Throttle } from "stream-throttle";
 import path from "path";
 import { createIssue } from "./requestHelper";
 import { generateIssueWithRequiredFields } from "../data/issue/payload";
-import { Attachment } from "../types/type";
+import { Attachment } from "../types/types";
+
 export class CommonHelper {
   /**
    * Validate if the actual data matches the expected JSON schema.
@@ -22,13 +22,6 @@ export class CommonHelper {
     const validate = ajv.compile(expectedSchema);
     return validate(actualData);
   }
-  /**
-   * Generate a random issue ID for testing purposes.
-   * @returns A random issue ID
-   */
-  static generateRandomID(): number {
-    return faker.datatype.number({ min: 1000, max: 9999 });
-  }
 
   /**
    * Generate Basic Auth header from username and API token.
@@ -41,14 +34,6 @@ export class CommonHelper {
       `${globalConfig.credentials.username}:${globalConfig.credentials.token}`
     ).toString("base64");
     return `Basic ${encoded}`;
-  }
-
-  /**
-   * Generate a random Jira account ID.
-   * @returns A string representing a unique account ID (UUID format)
-   */
-  static generateAccountId() {
-    return faker.datatype.uuid();
   }
 
   /**
@@ -75,7 +60,7 @@ export class CommonHelper {
    * @param fileName The name of the file, e.g., "sample.pdf"
    * @returns Full path to the file
    */
-  static getTestFilePath = (fileName: string) => {
+  static getFilePathFromName = (fileName: string) => {
     return path.join(__dirname, "../data/attachment/", fileName);
   };
 

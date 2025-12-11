@@ -1,6 +1,6 @@
 import type { Response } from "supertest";
 import { ERROR_MESSAGES, STATUS_CODES } from "../../common/constants";
-import { issueSchema } from "../../data/issue/schema";
+import { createIssueSchema } from "../../data/issue/schema";
 import { deleteIssuesByIds, getIssueById } from "../../common/requestHelper";
 import { postRequest } from "../../request/apiRequest";
 import { CommonHelper } from "../../common/commonHelper";
@@ -43,7 +43,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
 
       // Validate response body schema
       const isSchemaValid = CommonHelper.isSchemaCorrect(
-        issueSchema,
+        createIssueSchema,
         createdIssue.body
       );
       expect(isSchemaValid).toBe(true);
@@ -82,7 +82,7 @@ describe("POST - v3/api/issue - Create an issue", () => {
 
       // Validate response body schema
       const isSchemaValid = CommonHelper.isSchemaCorrect(
-        issueSchema,
+        createIssueSchema,
         createdIssue.body
       );
       expect(isSchemaValid).toBe(true);

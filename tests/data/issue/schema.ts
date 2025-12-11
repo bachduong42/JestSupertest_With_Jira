@@ -1,4 +1,4 @@
-export const issueSchema = {
+export const createIssueSchema = {
   type: "object",
   required: ["id", "key", "self"],
   properties: {
@@ -11,7 +11,7 @@ export const issueSchema = {
   },
 };
 
-export const issueGetSchema = {
+export const getIssueSchema = {
   type: "object",
   required: ["id", "key", "self", "fields"],
   properties: {
@@ -51,7 +51,7 @@ export const issueGetSchema = {
   },
 };
 
-export const issueGetSummarySchema = {
+export const getIssueSummarySchema = {
   type: "object",
   required: ["id", "self", "key", "fields"],
   properties: {

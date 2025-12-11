@@ -3,12 +3,13 @@ import type { Response } from "supertest";
 import { getRequest } from "../../request/apiRequest";
 import {
   ERROR_MESSAGES,
-  INVALID_ISSUE_ID,
+  INVALID_ISSUE_ID_FORMAT,
+  NON_EXISTING_ISSUE_ID,
   STATUS_CODES,
 } from "../../common/constants";
 import { CommonHelper } from "../../common/commonHelper";
-import { issueGetSchema, issueGetSummarySchema } from "../../data/issue/schema";
-import { Issue } from "../../types/type";
+import { getIssueSchema, getIssueSummarySchema } from "../../data/issue/schema";
+import { Issue } from "../../types/types";
 import { generateIssueWithRequiredFields } from "../../data/issue/payload";
 
 const ENDPOINT_GET_ISSUE = "/rest/api/3/issue";
@@ -45,7 +46,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
 
       // Validate response schema using AJV
       const isSchemaValid = CommonHelper.isSchemaCorrect(
-        issueGetSchema,
+        getIssueSchema,
         fetchedIssue.body
       );
       expect(isSchemaValid).toBe(true);
@@ -65,7 +66,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       );
     });
 
-    it("GGI-002: Verify that user can retrieve an issue with a valid issueId and selected optional parameters (fields)", async () => {
+    it("GGI-002: Verify that user can retrieve an issue with a valid issueId and selected optional parameters (fields=summary)", async () => {
       // Send a request get issue
       const fetchedIssue = await getRequest({
         endpoint: `${ENDPOINT_GET_ISSUE}/${issueId}`,
@@ -80,7 +81,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
 
       // Validate response schema using AJV
       const isSchemaValid = CommonHelper.isSchemaCorrect(
-        issueGetSummarySchema,
+        getIssueSummarySchema,
         fetchedIssue.body
       );
       expect(isSchemaValid).toBe(true);
@@ -91,13 +92,15 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
       expect(fetchedIssue.body.self).toBe(createdIssue.body.self);
 
       // Validate input fields
-      expect(fetchedIssue.body.fields.summary).toBe(payload.fields.summary);
+      expect(fetchedIssue.body.fields).toEqual({
+        summary: payload.fields.summary,
+      });
     });
   });
 
   describe("Negative test cases", () => {
     it("GGI-003: Verify that user cannot retrieve an issue when the issue does not exist", async () => {
-      const randomIssueID = CommonHelper.generateRandomID();
+      const randomIssueID = NON_EXISTING_ISSUE_ID;
       // Send a request get issue with random issue id
       const fetchedIssue = await getRequest({
         endpoint: `${ENDPOINT_GET_ISSUE}/${randomIssueID}`,
@@ -116,7 +119,7 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
     });
 
     it("GGI-004: Verify that user cannot retrieve an issue with an invalid issueId format", async () => {
-      const invalidIssueId = INVALID_ISSUE_ID;
+      const invalidIssueId = INVALID_ISSUE_ID_FORMAT;
       // Send a request get issue with invalid issue id format
       const fetchedIssue = await getRequest({
         endpoint: `${ENDPOINT_GET_ISSUE}/${invalidIssueId}`,

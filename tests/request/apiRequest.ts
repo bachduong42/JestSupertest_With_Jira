@@ -1,5 +1,5 @@
 import supertest from "supertest";
-import type { APIRequestOptions } from "../types/type";
+import type { APIRequestOptions } from "../types/types";
 import { globalConfig } from "../config/loadEnv";
 import { HttpMethods } from "../common/enums";
 import { logger } from "../common/logger";

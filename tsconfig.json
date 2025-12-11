@@ -6,8 +6,6 @@
     "moduleResolution": "Node",
     "esModuleInterop": true,
     "typeRoots": ["./tests/common", "./node_modules/@types"],
-    // "lib": ["esnext"],
-    // and npm install -D @types/node
     "allowSyntheticDefaultImports": true,
 
     // Type checking

@@ -8,11 +8,12 @@ import {
 import { deleteRequest } from "../../request/apiRequest";
 import {
   ERROR_MESSAGES,
+  NON_EXISTING_ATTACHMENT_ID,
   PERFORMANCE_THRESHOLDS,
   STATUS_CODES,
-  TEST_FILE_SINGLE,
 } from "../../common/constants";
 import { CommonHelper } from "../../common/commonHelper";
+import { testFilePath } from "../../data/attachment/payload";
 
 const ENDPOINT_DELETE_ATTACHMENT = "/rest/api/3/attachment";
 
@@ -23,7 +24,7 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
   let attachmentId: string;
   const authToken = CommonHelper.getBasicAuthHeader();
   const createdIssueIds: string[] = [];
-  const filePath = TEST_FILE_SINGLE.VALID_PDF;
+  const filePath = testFilePath.VALID_PDF;
 
   //Helper: create issue + upload file + get attachmentId
   beforeEach(async () => {
@@ -59,7 +60,7 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
       );
     });
 
-    it("DDA-002: Verify that deleting an attachment meets the required performance under normal load", async () => {
+    it(`DDA-002: Verify that attachment deletion response time is under ${PERFORMANCE_THRESHOLDS.DELETE_ATTACHMENT}ms`, async () => {
       const start = Date.now();
       // Delete attachment
       const deleteResponse = await deleteRequest({
@@ -87,7 +88,7 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
   });
   describe("Negative test cases", () => {
     it("DDA-003: Verify that user cannot delete a non-existent attachment", async () => {
-      const nonExistentAttachmentId = CommonHelper.generateRandomID();
+      const nonExistentAttachmentId = NON_EXISTING_ATTACHMENT_ID;
       const deleteResponse = await deleteRequest({
         endpoint: `${ENDPOINT_DELETE_ATTACHMENT}/${nonExistentAttachmentId}`,
         auth: authToken,

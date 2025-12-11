@@ -4,7 +4,7 @@ import {
   postRequest,
   putRequest,
 } from "../request/apiRequest";
-import { Issue } from "../types/type";
+import { Issue } from "../types/types";
 import { CommonHelper } from "./commonHelper";
 
 const getAuth = () => CommonHelper.getBasicAuthHeader();
