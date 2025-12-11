@@ -8,6 +8,7 @@ import { Throttle } from "stream-throttle";
 import path from "path";
 import { createIssue } from "./requestHelper";
 import { generateIssueWithRequiredFields } from "../data/issue/payload";
+import { Attachment } from "../types/type";
 export class CommonHelper {
   /**
    * Validate if the actual data matches the expected JSON schema.
@@ -95,5 +96,57 @@ export class CommonHelper {
     const payload = generateIssueWithRequiredFields();
     const issue = await createIssue(payload);
     return issue.body.id;
+  }
+
+  /**
+   * Gets the file name from a file path.
+   * @param filePath The full local file path.
+   * @returns The extracted file name.
+   */
+  static getFileNameFromPath(filePath: string): string {
+    return path.basename(filePath);
+  }
+
+  /**
+   * Normalizes and sorts file paths or attachment objects.
+   * @param list Array of file paths or attachment objects.
+   * @returns Array of normalized items with filename and size.
+   */
+  static normalizeFileList(list: string[] | Attachment[]) {
+    const info = list.map((item) => {
+      if (typeof item === "string") {
+        // If item is a file path
+        return {
+          filename: CommonHelper.getFileNameFromPath(item),
+          size: CommonHelper.getFileSize(item),
+        };
+      }
+      // If item is a Jira attachment object
+      return {
+        filename: item.filename,
+        size: item.size,
+      };
+    });
+
+    // Sort by filename to make list order predictable for tests
+    return info.sort((a, b) => a.filename.localeCompare(b.filename));
+  }
+
+  /**
+   * Extracts sorted filenames from file paths or attachments.
+   * @param list Array of file paths or attachment objects.
+   * @returns Array of filenames.
+   */
+  static getFileNameFromList(list: string[] | Attachment[]): string[] {
+    return CommonHelper.normalizeFileList(list).map((f) => f.filename);
+  }
+
+  /**
+   * Extracts sorted file sizes from file paths or attachments.
+   * @param list Array of file paths or attachment objects.
+   * @returns Array of file sizes.
+   */
+  static getFileSizeFromList(list: string[] | Attachment[]): number[] {
+    return CommonHelper.normalizeFileList(list).map((f) => f.size);
   }
 }

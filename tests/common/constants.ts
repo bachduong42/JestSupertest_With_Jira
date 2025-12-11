@@ -38,14 +38,14 @@ export const PERFORMANCE_THRESHOLDS = {
   DELETE_ATTACHMENT: 1000,
 };
 
-export const TEST_FILES = {
+const TEST_FILES = {
   VALID_FILE_PDF: "sample.pdf",
   VALID_FILE_DOC: "sample.doc",
   THROTTLED_FILE: "1mb.pdf",
   OVERSIZE_FILE: "10mb.pdf",
 };
 
-export const TEST_FILE_PATHS = {
+export const TEST_FILE_SINGLE = {
   get VALID_PDF() {
     return CommonHelper.getTestFilePath(TEST_FILES.VALID_FILE_PDF);
   },
@@ -57,5 +57,13 @@ export const TEST_FILE_PATHS = {
   },
   get OVERSIZE_FILE() {
     return CommonHelper.getTestFilePath(TEST_FILES.OVERSIZE_FILE);
+  },
+};
+export const TEST_FILE_MULTIPLE = {
+  get VALID_FILES() {
+    return [
+      CommonHelper.getTestFilePath(TEST_FILES.VALID_FILE_PDF),
+      CommonHelper.getTestFilePath(TEST_FILES.VALID_FILE_DOC),
+    ];
   },
 };
