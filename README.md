@@ -17,7 +17,7 @@ This project implements a custom, scalable API testing framework using Jest and 
 project-root/
 ├── tests/
 │   ├── common/
-│   │   ├── commonHelper.ts       # Hàm helper dùng chung
+│   │   ├── commonHelper.ts       # Shared helper function
 │   │   ├── requestHelper.ts      # Wrapper reusable cho request
 │   │   ├── constants.ts          # Endpoint, status code, reusable constants
 │   │   └── enums.ts              # HTTP methods, environment enums
@@ -49,7 +49,7 @@ project-root/
 │   │       └── deleteAttachment.spec.ts
 │   │
 │   └── reports/
-│       └── .gitkeep              # Giữ folder rỗng trong Git
+│       └── .gitkeep              # Keep folders empty in Git
 │
 ├── jest.config.ts                # Jest + ts-jest config + HTML reporter
 ├── .env.bug                      # Environment variables cho bug

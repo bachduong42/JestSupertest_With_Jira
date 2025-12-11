@@ -1,6 +1,5 @@
 import type { Response } from "supertest";
 import { ERROR_MESSAGES, STATUS_CODES } from "../../common/constants";
-
 import { issueSchema } from "../../data/issue/schema";
 import { deleteIssuesByIds, getIssueById } from "../../common/requestHelper";
 import { postRequest } from "../../request/apiRequest";

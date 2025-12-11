@@ -112,11 +112,11 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       // === Verify response body ===
       const [pdfResponse, docResponse] = responseData.body;
 
-      // File 1
+      // File pdf
       expect(pdfResponse.filename).toBe(pdfFile.name);
       expect(pdfResponse.size).toBe(pdfSize);
 
-      // File 2
+      // File doc
       expect(docResponse.filename).toBe(docFile.name);
       expect(docResponse.size).toBe(docSize);
 
@@ -199,7 +199,7 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       );
     });
 
-    it("PAA-005: Verify that user cannot upload a file larger than Jira’s maximum allowed size(8 MB)", async () => {
+    it("PAA-005: Verify that user cannot upload a file larger than maximum allowed size(8 MB)", async () => {
       // Create a new issue and prepare file for testing
       issueId = await CommonHelper.createNewIssueForTest();
       const filePath = TEST_FILE_PATHS.OVERSIZE_FILE;

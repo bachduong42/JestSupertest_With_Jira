@@ -13,10 +13,6 @@ import {
   ERROR_MESSAGES,
   STATUS_CODES,
 } from "../../common/constants";
-// import {
-//   generateAccountId,
-//   getBasicAuthHeader,
-// } from "../../common/commonHelper";
 import { CommonHelper } from "../../common/commonHelper";
 import faker from "faker";
 import { generateIssueWithRequiredFields } from "../../data/issue/payload";
