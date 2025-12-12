@@ -82,7 +82,6 @@ export const deleteIssuesByIds = async (issueIds: string[]) => {
  * @param issueId The unique ID of the issue to be assigned.
  * @param accountId The account ID of the user to whom the issue will be assigned.
  * @returns The API response after assigning the issue (expected status: 204 No Content).
- * @throws Will throw an error if the API request fails.
  */
 export const assignIssue = async (issueId: string, accountId: string) => {
   try {

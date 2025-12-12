@@ -97,13 +97,11 @@ describe("PUT - v3/api/issue/{issueIdOrKey}/assignee - Assign issue", () => {
 
   describe("Negative test cases", () => {
     it("PAI-003: Verify that user cannot update the assignee when the user is not found", async () => {
-      const invalidAccountUser = INVALID_ACCOUNT_ID;
-
       //Send API request to assign the issue with invalid account user
       const response = await putRequest({
         endpoint: `${ENDPOINT_ASSIGN_ISSUE}/${issueId}/assignee`,
         payload: {
-          accountId: invalidAccountUser,
+          accountId: INVALID_ACCOUNT_ID,
         },
         auth: authToken,
       });

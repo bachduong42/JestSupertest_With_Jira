@@ -95,10 +95,9 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
 
   describe("Negative test cases", () => {
     it("GGI-003: Verify that user cannot retrieve an issue when the issue does not exist", async () => {
-      const randomIssueID = NON_EXISTING_ISSUE_ID;
       // Send a request get issue with random issue id
       const fetchedIssue = await getRequest({
-        endpoint: `${ENDPOINT_GET_ISSUE}/${randomIssueID}`,
+        endpoint: `${ENDPOINT_GET_ISSUE}/${NON_EXISTING_ISSUE_ID}`,
         auth: authToken,
       });
 
@@ -114,10 +113,9 @@ describe("GET - v3/api/issue/{issueIdOrKey} - Retrieve an issue", () => {
     });
 
     it("GGI-004: Verify that user cannot retrieve an issue with an invalid issueId format", async () => {
-      const invalidIssueId = INVALID_ISSUE_ID_FORMAT;
       // Send a request get issue with invalid issue id format
       const fetchedIssue = await getRequest({
-        endpoint: `${ENDPOINT_GET_ISSUE}/${invalidIssueId}`,
+        endpoint: `${ENDPOINT_GET_ISSUE}/${INVALID_ISSUE_ID_FORMAT}`,
         auth: authToken,
       });
 

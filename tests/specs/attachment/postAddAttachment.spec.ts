@@ -110,8 +110,12 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
       const fetchedAttachments = fetchedIssue.body.fields.attachment;
       const fetchedNames = CommonHelper.getFileNameFromList(fetchedAttachments);
       const fetchedSizes = CommonHelper.getFileSizeFromList(fetchedAttachments);
+      const fetchedIds = CommonHelper.getIdsFromList(fetchedAttachments);
+      const expectedIds = CommonHelper.getIdsFromList(responseData.body);
+
       expect(fetchedNames).toEqual(expectedNames);
       expect(fetchedSizes).toEqual(expectedSizes);
+      expect(fetchedIds).toEqual(expectedIds);
     });
 
     it("PAA-003: Verify that the user can upload a file with throttled bandwidth", async () => {
@@ -159,12 +163,11 @@ describe("POST - v3/api/issue/{issueIdOrKey}/attachments - Add attachment", () =
 
   describe("Negative test case", () => {
     it("PAA-004: Verify that user cannot upload a file to a non-existent issue", async () => {
-      const nonExistentIssueID = NON_EXISTING_ISSUE_ID;
       const filePath = testFilePath.VALID_DOC;
 
       // Attempt to upload file with non-existent issue
       const responseData = await postRequest({
-        endpoint: `${ENDPOINT_ADD_ATTACHMENT}/${nonExistentIssueID}/attachments`,
+        endpoint: `${ENDPOINT_ADD_ATTACHMENT}/${NON_EXISTING_ISSUE_ID}/attachments`,
         payload: {
           files: [filePath],
         },

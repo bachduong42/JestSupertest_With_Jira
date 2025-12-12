@@ -134,4 +134,10 @@ export class CommonHelper {
   static getFileSizeFromList(list: string[] | Attachment[]): number[] {
     return CommonHelper.normalizeFileList(list).map((f) => f.size);
   }
+
+  static getIdsFromList(list: Attachment[]): string[] {
+    return list
+      .sort((a, b) => a.filename.localeCompare(b.filename))
+      .map((item) => item.id);
+  }
 }

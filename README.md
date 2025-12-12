@@ -11,6 +11,16 @@ This project implements a custom, scalable API testing framework using Jest and 
 - Jest: v30.2.0
 - Supertest: v7.1.4
 
+## 📌 API endpoints:
+
+| HTTP Method | Endpoint                                     | Purpose                 | Test File                        |
+| ----------- | -------------------------------------------- | ----------------------- | -------------------------------- |
+| POST        | /rest/api/3/issue                            | Create a new Jira issue | `postCreateIssue.spec.ts`        |
+| GET         | /rest/api/3/issue/{issueIdOrKey}             | Retrieve issue details  | `getRetrieveIssue.spec.ts`       |
+| PUT         | /rest/api/3/issue/{issueIdOrKey}/assignee    | Assign issue to a user  | `putAssignIssue.spec.ts`         |
+| POST        | /rest/api/3/issue/{issueIdOrKey}/attachments | Add attachment to issue | `postAddAttachment.spec.ts`      |
+| DELETE      | /rest/api/3/attachment/{id}                  | Delete attachment       | `deleteDeleteAttachment.spec.ts` |
+
 ## 📂 Project Structure
 
 ```sh

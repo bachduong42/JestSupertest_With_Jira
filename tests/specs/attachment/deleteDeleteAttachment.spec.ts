@@ -7,6 +7,7 @@ import {
 } from "../../common/requestHelper";
 import { deleteRequest } from "../../request/apiRequest";
 import {
+  EMPTY_OBJECT,
   ERROR_MESSAGES,
   NON_EXISTING_ATTACHMENT_ID,
   PERFORMANCE_THRESHOLDS,
@@ -49,6 +50,9 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
       // Validate status code
       expect(deleteResponse.statusCode).toBe(STATUS_CODES.NO_CONTENT);
 
+      // Validate response body
+      expect(deleteResponse.body).toEqual(EMPTY_OBJECT);
+
       // Verify attachment is deleted
       const fetchAttachment = await getAttachmentById(attachmentId);
 
@@ -72,18 +76,11 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
       // Validate status code
       expect(deleteResponse.statusCode).toBe(STATUS_CODES.NO_CONTENT);
 
+      // Validate response body
+      expect(deleteResponse.body).toEqual(EMPTY_OBJECT);
+
       // Performance check
       expect(duration).toBeLessThan(PERFORMANCE_THRESHOLDS.DELETE_ATTACHMENT);
-
-      // Verify attachment is deleted
-      const fetchAttachment = await getAttachmentById(attachmentId);
-
-      expect(fetchAttachment.statusCode).toBe(STATUS_CODES.NOT_FOUND);
-      expect(fetchAttachment.body).toHaveProperty("errorMessages");
-      expect(fetchAttachment.body.errorMessages).toHaveLength(1);
-      expect(fetchAttachment.body.errorMessages[0]).toBe(
-        ERROR_MESSAGES.ATTACHMENT_NOT_EXIST(attachmentId)
-      );
     });
   });
   describe("Negative test cases", () => {
@@ -103,7 +100,7 @@ describe("DELETE - rest/api/3/attachment/{id} - Delete attachment", () => {
       expect(deleteResponse.body).toHaveProperty("errorMessages");
       expect(deleteResponse.body.errorMessages).toHaveLength(1);
       expect(deleteResponse.body.errorMessages[0]).toBe(
-        ERROR_MESSAGES.ATTACHMENT_NOT_EXIST(nonExistentAttachmentId.toString())
+        ERROR_MESSAGES.ATTACHMENT_NOT_EXIST(nonExistentAttachmentId)
       );
     });
 

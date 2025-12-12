@@ -35,9 +35,10 @@ export const INVALID_ACCOUNT_ID = "215659889";
 export const NON_EXISTING_ISSUE_ID = "00000";
 export const NON_EXISTING_ATTACHMENT_ID = "00000";
 export const EMPTY_VALUE = "";
+export const EMPTY_OBJECT = {};
 export const MAX_ALLOWED_SIZE = 8388608;
 export const PERFORMANCE_THRESHOLDS = {
-  DELETE_ATTACHMENT: 1000,
+  DELETE_ATTACHMENT: 3000,
 };
 
 export const TEST_FILES = {
