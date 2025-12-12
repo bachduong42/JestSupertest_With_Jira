@@ -135,6 +135,11 @@ export class CommonHelper {
     return CommonHelper.normalizeFileList(list).map((f) => f.size);
   }
 
+  /**
+   * Extracts and returns sorted attachment IDs based on filename.
+   * @param list List of attachment objects.
+   * @returns Array of attachment IDs sorted by filename.
+   */
   static getIdsFromList(list: Attachment[]): string[] {
     return list
       .sort((a, b) => a.filename.localeCompare(b.filename))
